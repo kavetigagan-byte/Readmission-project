@@ -1,0 +1,68 @@
+                 Generalized Linear Model Regression Results                  
+==============================================================================
+Dep. Variable:                 target   No. Observations:                99340
+Model:                            GLM   Df Residuals:                    99287
+Model Family:                Binomial   Df Model:                           52
+Link Function:                  Logit   Scale:                          1.0000
+Method:                          IRLS   Log-Likelihood:                -33536.
+Date:                Thu, 03 Dec 2026   Deviance:                       67071.
+Time:                        02:57:02   Pearson chi2:                 9.76e+04
+No. Iterations:                     7   Pseudo R-squ. (CS):            0.03341
+Covariance Type:              cluster                                         
+==========================================================================================================================================
+                                                                             coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------------------------------------------------------
+Intercept                                                                 -2.7917      0.063    -44.536      0.000      -2.915      -2.669
+C(age, Treatment(reference="75"))[T.15]                                   -0.5244      0.176     -2.974      0.003      -0.870      -0.179
+C(age, Treatment(reference="75"))[T.25]                                    0.0014      0.090      0.016      0.987      -0.175       0.177
+C(age, Treatment(reference="75"))[T.35]                                   -0.0257      0.063     -0.410      0.681      -0.148       0.097
+C(age, Treatment(reference="75"))[T.45]                                   -0.0872      0.043     -2.036      0.042      -0.171      -0.003
+C(age, Treatment(reference="75"))[T.5]                                    -1.4337      0.577     -2.485      0.013      -2.565      -0.303
+C(age, Treatment(reference="75"))[T.55]                                   -0.1699      0.036     -4.781      0.000      -0.240      -0.100
+C(age, Treatment(reference="75"))[T.65]                                   -0.0252      0.030     -0.840      0.401      -0.084       0.034
+C(age, Treatment(reference="75"))[T.85]                                   -0.0123      0.032     -0.388      0.698      -0.074       0.050
+C(age, Treatment(reference="75"))[T.95]                                   -0.0951      0.066     -1.435      0.151      -0.225       0.035
+C(gender, Treatment(reference="Female"))[T.Male]                           0.0306      0.021      1.430      0.153      -0.011       0.072
+C(race, Treatment(reference="Caucasian"))[T.AfricanAmerican]               0.0066      0.028      0.235      0.814      -0.048       0.062
+C(race, Treatment(reference="Caucasian"))[T.Asian]                         0.0174      0.138      0.126      0.900      -0.253       0.288
+C(race, Treatment(reference="Caucasian"))[T.Hispanic]                     -0.0065      0.076     -0.085      0.932      -0.156       0.143
+C(race, Treatment(reference="Caucasian"))[T.Other]                        -0.0886      0.088     -1.005      0.315      -0.261       0.084
+C(race, Treatment(reference="Caucasian"))[T.Unknown]                      -0.1719      0.080     -2.136      0.033      -0.330      -0.014
+C(admission_type_id, Treatment(reference="1"))[T.2]                       -0.0251      0.029     -0.880      0.379      -0.081       0.031
+C(admission_type_id, Treatment(reference="1"))[T.3]                       -0.0719      0.031     -2.283      0.022      -0.134      -0.010
+C(admission_type_id, Treatment(reference="1"))[T.5]                       -0.1286      0.052     -2.470      0.013      -0.231      -0.027
+C(admission_type_id, Treatment(reference="1"))[T.6]                        0.0941      0.052      1.815      0.069      -0.007       0.196
+C(admission_type_id, Treatment(reference="1"))[T.8]                       -0.1317      0.210     -0.626      0.531      -0.544       0.281
+C(admission_type_id, Treatment(reference="1"))[T.Other]                   -1.1827      1.039     -1.138      0.255      -3.219       0.854
+C(discharge_disposition_id, Treatment(reference="1"))[T.18]                0.3701      0.057      6.525      0.000       0.259       0.481
+C(discharge_disposition_id, Treatment(reference="1"))[T.2]                 0.5799      0.063      9.195      0.000       0.456       0.704
+C(discharge_disposition_id, Treatment(reference="1"))[T.22]                1.3170      0.057     22.957      0.000       1.205       1.429
+C(discharge_disposition_id, Treatment(reference="1"))[T.25]               -0.0495      0.127     -0.389      0.697      -0.298       0.200
+C(discharge_disposition_id, Treatment(reference="1"))[T.3]                 0.4130      0.033     12.419      0.000       0.348       0.478
+C(discharge_disposition_id, Treatment(reference="1"))[T.4]                 0.2773      0.111      2.489      0.013       0.059       0.496
+C(discharge_disposition_id, Treatment(reference="1"))[T.5]                 0.9879      0.076     12.988      0.000       0.839       1.137
+C(discharge_disposition_id, Treatment(reference="1"))[T.6]                 0.2155      0.033      6.511      0.000       0.151       0.280
+C(discharge_disposition_id, Treatment(reference="1"))[T.7]                 0.3645      0.120      3.043      0.002       0.130       0.599
+C(discharge_disposition_id, Treatment(reference="1"))[T.Other]             0.5740      0.098      5.865      0.000       0.382       0.766
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Diabetes]            0.0502      0.042      1.182      0.237      -0.033       0.133
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Digestive]          -0.0620      0.039     -1.579      0.114      -0.139       0.015
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Genitourinary]      -0.0928      0.051     -1.833      0.067      -0.192       0.006
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Injury]             -0.1254      0.044     -2.881      0.004      -0.211      -0.040
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Musculoskeletal]    -0.2348      0.055     -4.253      0.000      -0.343      -0.127
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Neoplasms]           0.0306      0.063      0.484      0.629      -0.093       0.155
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Other]              -0.0322      0.032     -1.004      0.315      -0.095       0.031
+C(diag_1_group, Treatment(reference="Circulatory"))[T.Respiratory]        -0.1815      0.035     -5.131      0.000      -0.251      -0.112
+C(A1Cresult, Treatment(reference="Not_measured"))[T.>7]                   -0.1250      0.056     -2.225      0.026      -0.235      -0.015
+C(A1Cresult, Treatment(reference="Not_measured"))[T.>8]                   -0.1367      0.042     -3.227      0.001      -0.220      -0.054
+C(A1Cresult, Treatment(reference="Not_measured"))[T.Norm]                 -0.1413      0.051     -2.769      0.006      -0.241      -0.041
+C(insulin, Treatment(reference="No"))[T.Down]                              0.2356      0.034      7.026      0.000       0.170       0.301
+C(insulin, Treatment(reference="No"))[T.Steady]                            0.1024      0.025      4.062      0.000       0.053       0.152
+C(insulin, Treatment(reference="No"))[T.Up]                                0.1459      0.036      4.103      0.000       0.076       0.216
+time_in_hospital                                                           0.0042      0.004      1.015      0.310      -0.004       0.012
+number_inpatient                                                           0.2672      0.007     39.094      0.000       0.254       0.281
+number_emergency                                                           0.0361      0.013      2.817      0.005       0.011       0.061
+number_outpatient                                                         -0.0016      0.008     -0.209      0.834      -0.016       0.013
+num_lab_procedures                                                         0.0008      0.001      1.272      0.203      -0.000       0.002
+num_medications                                                            0.0028      0.002      1.766      0.077      -0.000       0.006
+number_diagnoses                                                           0.0372      0.006      5.755      0.000       0.024       0.050
+==========================================================================================================================================

@@ -1,0 +1,17 @@
+B6 - SENSITIVITY COHORT SUMMARY
+==================================================
+
+Original cohort size: 99340
+Sensitivity cohort size: 63838
+Excluded admissions (>30): 35502
+
+Original labels:
+readmitted
+NO     52524
+>30    35502
+<30    11314
+
+Sensitivity target:
+target
+0    52524
+1    11314

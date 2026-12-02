@@ -1,0 +1,8 @@
+variable,VIF
+time_in_hospital,1.364636156534948
+num_medications,1.3426924256326265
+num_lab_procedures,1.140797392799579
+number_diagnoses,1.108954783740214
+number_inpatient,1.0982374170004636
+number_emergency,1.0838618055706797
+number_outpatient,1.0261835336233533
