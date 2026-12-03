@@ -1,17 +1,17 @@
-# Role C — 3-slide script
+# Role C: 3-slide script
 
 Target: **2 min 30 s** at a normal pace (~145 words per minute).
 The same text is in the speaker notes of each slide.
 
 | Slide | Topic | Time | Cumulative |
 |---|---|---|---|
-| 1 | Methodology | 0:00 – 0:50 | 0:50 |
-| 2 | Results: discrimination & calibration | 0:50 – 1:40 | 1:40 |
-| 3 | Results: capacity, drivers, limits | 1:40 – 2:30 | 2:30 |
+| 1 | Methodology | 0:00 - 0:50 | 0:50 |
+| 2 | Results: discrimination & calibration | 0:50 - 1:40 | 1:40 |
+| 3 | Results: capacity, drivers, limits | 1:40 - 2:30 | 2:30 |
 
 ---
 
-## Slide 1 — Methodology (0:00 – 0:50)
+## Slide 1: Methodology (0:00 - 0:50)
 
 We predict 30-day readmission for diabetic inpatients. The cohort is 99,340 admissions from 69,987 patients, and 11.4 percent are positive.
 
@@ -26,7 +26,7 @@ We compare three models: dummy, logistic regression, and histogram gradient boos
 
 ---
 
-## Slide 2 — Results: discrimination & calibration (0:50 – 1:40)
+## Slide 2: Results: discrimination & calibration (0:50 - 1:40)
 
 On validation, gradient boosting scores 0.204 PR-AUC against 0.196 for logistic. That is a 0.0076 gap, above our pre-set 0.005 threshold, so boosting becomes the headline model.
 
@@ -40,7 +40,7 @@ Calibration is the stronger result. Boosting has a slope of 0.98 and intercept o
 
 ---
 
-## Slide 3 — Results: capacity, drivers, limits (1:40 – 2:30)
+## Slide 3: Results: capacity, drivers, limits (1:40 - 2:30)
 
 Operationally we flag the top 10 percent by risk. That is 1,489 admissions and it catches 370 of 1,697 readmissions: 21.8 percent recall at 24.8 percent precision, 2.18 times better than random.
 
@@ -58,6 +58,6 @@ SHAP agrees: prior inpatient visits, discharge destination and diagnosis count d
 - Do **not** read the tables aloud. Say the one number that matters per table.
 - If you are running long, cut the ROC-AUC sentence on slide 2.
 - If asked “is 0.21 good?”, answer: “It is weak in absolute terms, but it is
-  2.2× the base rate at the top 10%, and it is calibrated — which is what a
+  2.2× the base rate at the top 10%, and it is calibrated, which is what a
   triage tool needs.”
 - Never claim the model predicts readmission causally. It ranks risk.

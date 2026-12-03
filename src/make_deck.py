@@ -311,7 +311,7 @@ def slide_two(prs):
     add_header(
         slide,
         "RESULTS  ·  DISCRIMINATION & CALIBRATION",
-        "Gradient boosting wins — and it is calibrated",
+        "Gradient boosting wins and is well calibrated",
         "Test set: 14,894 admissions · 1,697 readmissions (11.39%)",
     )
 
@@ -322,7 +322,7 @@ def slide_two(prs):
         slide,
         [
             ["Model", "PR-AUC", "ROC-AUC", "Brier", "Calib. slope"],
-            ["Dummy (always “no”)", "0.114", "0.500", "0.101", "—"],
+            ["Dummy (always “no”)", "0.114", "0.500", "0.101", "n/a"],
             ["Logistic regression", "0.199", "0.656", "0.098", "0.835"],
             ["Gradient boosting", "0.211", "0.662", "0.097", "0.981"],
         ],
@@ -342,7 +342,7 @@ def slide_three(prs):
         slide,
         "RESULTS  ·  OPERATING POINT & FAILURE MODE",
         "Real capacity, honest limits",
-        "Flagging the top 10% catches 1 in 5 readmissions — and misses first-time cases",
+        "Flagging the top 10% catches 1 in 5 readmissions, but misses first-time cases",
     )
 
     add_picture(slide, "capacity.png", 0.6, 1.66, 6.6)
@@ -356,7 +356,7 @@ def slide_three(prs):
         5.1,
         1.14,
         "TAKEAWAY",
-        "A calibrated triage aid for repeat high-utilisers — not a first-time readmission detector.",
+        "A calibrated triage aid for repeat high-utilisers, not a first-time readmission detector.",
     )
     add_footer(slide, 3)
 
@@ -379,20 +379,20 @@ def build():
 
 
 def write_script():
-    text = f"""# Role C — 3-slide script
+    text = f"""# Role C: 3-slide script
 
 Target: **2 min 30 s** at a normal pace (~145 words per minute).
 The same text is in the speaker notes of each slide.
 
 | Slide | Topic | Time | Cumulative |
 |---|---|---|---|
-| 1 | Methodology | 0:00 – 0:50 | 0:50 |
-| 2 | Results: discrimination & calibration | 0:50 – 1:40 | 1:40 |
-| 3 | Results: capacity, drivers, limits | 1:40 – 2:30 | 2:30 |
+| 1 | Methodology | 0:00 - 0:50 | 0:50 |
+| 2 | Results: discrimination & calibration | 0:50 - 1:40 | 1:40 |
+| 3 | Results: capacity, drivers, limits | 1:40 - 2:30 | 2:30 |
 
 ---
 
-## Slide 1 — Methodology (0:00 – 0:50)
+## Slide 1: Methodology (0:00 - 0:50)
 
 {SPEAKER_NOTES[1].replace(chr(10) + chr(10), chr(10) + chr(10))}
 
@@ -401,7 +401,7 @@ The same text is in the speaker notes of each slide.
 
 ---
 
-## Slide 2 — Results: discrimination & calibration (0:50 – 1:40)
+## Slide 2: Results: discrimination & calibration (0:50 - 1:40)
 
 {SPEAKER_NOTES[2]}
 
@@ -411,7 +411,7 @@ The same text is in the speaker notes of each slide.
 
 ---
 
-## Slide 3 — Results: capacity, drivers, limits (1:40 – 2:30)
+## Slide 3: Results: capacity, drivers, limits (1:40 - 2:30)
 
 {SPEAKER_NOTES[3]}
 
@@ -425,7 +425,7 @@ The same text is in the speaker notes of each slide.
 - Do **not** read the tables aloud. Say the one number that matters per table.
 - If you are running long, cut the ROC-AUC sentence on slide 2.
 - If asked “is 0.21 good?”, answer: “It is weak in absolute terms, but it is
-  2.2× the base rate at the top 10%, and it is calibrated — which is what a
+  2.2× the base rate at the top 10%, and it is calibrated, which is what a
   triage tool needs.”
 - Never claim the model predicts readmission causally. It ranks risk.
 """
