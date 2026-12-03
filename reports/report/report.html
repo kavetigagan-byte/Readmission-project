@@ -1,0 +1,1752 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predicting 30-Day Hospital Readmission: Methodology and Results</title>
+<meta name="author" content="Role A, Role B, Role C. IIIT Raichur ML and DS project.">
+<meta name="description" content="Complete methodology and results report for a 30-day hospital readmission prediction project on 99,340 admissions.">
+<meta name="keywords" content="readmission, diabetes, machine learning, logistic regression, gradient boosting, calibration, SHAP">
+<style>
+@page {
+  size: A4;
+  margin: 21mm 18mm 19mm 18mm;
+  @top-left {
+    content: "30-DAY READMISSION";
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 7.5pt;
+    letter-spacing: 1.2pt;
+    color: #7A8794;
+  }
+  @top-right {
+    content: string(chapter);
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 7.5pt;
+    color: #7A8794;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Liberation Sans", sans-serif;
+    font-size: 8pt;
+    color: #7A8794;
+  }
+}
+@page cover {
+  margin: 0;
+  background: #102A3C;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+@page toc {
+  @top-right { content: "Contents"; }
+}
+html { font-size: 10.4pt; }
+body {
+  margin: 0;
+  font-family: "Liberation Serif", "Noto Serif", serif;
+  color: #1B2A41;
+  line-height: 1.52;
+  text-align: justify;
+  hyphens: auto;
+}
+p { margin: 0 0 7pt 0; orphans: 3; widows: 3; }
+h1, h2, h3, h4 {
+  font-family: "Liberation Sans", "Noto Sans", sans-serif;
+  color: #12324A;
+  line-height: 1.18;
+  text-align: left;
+  hyphens: none;
+}
+h1 {
+  font-size: 21pt;
+  margin: 22pt 0 14pt 0;
+  padding-bottom: 5pt;
+  border-bottom: 2.2pt solid #E76F51;
+  break-before: auto;
+  break-after: avoid;
+  bookmark-level: 1;
+}
+h1.newpage { break-before: page; margin-top: 0; }
+h1.nobreak { break-before: avoid; }
+h2 {
+  font-size: 13.2pt;
+  margin: 17pt 0 5pt 0;
+  color: #0F5E63;
+  break-after: avoid;
+  bookmark-level: 2;
+}
+h3 {
+  font-size: 10.8pt;
+  margin: 12pt 0 3pt 0;
+  color: #12324A;
+  break-after: avoid;
+  bookmark-level: 3;
+}
+h4 {
+  font-size: 9.8pt;
+  margin: 9pt 0 2pt 0;
+  color: #0F5E63;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  break-after: avoid;
+}
+ul, ol { margin: 2pt 0 7pt 0; padding-left: 16pt; }
+li { margin: 0 0 3pt 0; }
+strong { color: #102A3C; }
+em { font-style: italic; }
+a { color: inherit; text-decoration: none; }
+.small { font-size: 9pt; color: #5E6B78; }
+.center { text-align: center; }
+.nobreak { break-inside: avoid; }
+.pagebreak { break-before: page; }
+
+/* Cover */
+.cover {
+  page: cover;
+  height: 297mm;
+  box-sizing: border-box;
+  padding: 24mm 22mm 18mm 22mm;
+  color: #FFFFFF;
+  background: linear-gradient(150deg, #0B1E2C 0%, #102A3C 48%, #0E4B57 100%);
+  position: relative;
+  overflow: hidden;
+}
+.cover-rule {
+  width: 46mm;
+  height: 3.2mm;
+  background: #E76F51;
+  margin-bottom: 12mm;
+}
+.cover .eyebrow {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 8pt;
+  letter-spacing: 2.2pt;
+  text-transform: uppercase;
+  color: #A9C6C9;
+  margin-bottom: 5mm;
+}
+.cover h1.cover-title {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 35pt;
+  line-height: 1.08;
+  color: #FFFFFF;
+  border: none;
+  padding: 0;
+  margin: 0 0 7mm 0;
+  break-before: avoid;
+  bookmark-level: none;
+}
+.cover .cover-sub {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 11.5pt;
+  line-height: 1.45;
+  color: #D6E4E5;
+  max-width: 158mm;
+  text-align: left;
+  margin: 0 0 14mm 0;
+}
+.cover-stats {
+  display: flex;
+  gap: 3.2mm;
+  margin: 0 0 12mm 0;
+}
+.cover-stat {
+  flex: 1;
+  border-top: 1.4pt solid #E76F51;
+  padding-top: 3mm;
+}
+.cover-stat .v {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 18pt;
+  font-weight: bold;
+  color: #FFFFFF;
+  line-height: 1.1;
+}
+.cover-stat .k {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.8pt;
+  text-transform: uppercase;
+  color: #A9C6C9;
+  margin-top: 1.2mm;
+  line-height: 1.3;
+}
+.cover-bottom {
+  position: absolute;
+  left: 22mm;
+  right: 22mm;
+  bottom: 16mm;
+  border-top: 0.6pt solid rgba(255,255,255,0.28);
+  padding-top: 4mm;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 8.2pt;
+  color: #C9D8DA;
+  display: flex;
+  justify-content: space-between;
+}
+.cover-bottom .right { text-align: right; }
+.cover-note {
+  position: absolute;
+  right: 22mm;
+  top: 24mm;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 1pt;
+  color: #7FA6AA;
+  text-align: right;
+  line-height: 1.5;
+}
+
+/* Contents */
+.toc-page { page: toc; }
+.toc-title {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 24pt;
+  color: #12324A;
+  margin: 0 0 4mm 0;
+}
+.toc-intro { color: #5E6B78; font-size: 9.4pt; margin-bottom: 8mm; }
+.toc-list { list-style: none; padding: 0; margin: 0; }
+.toc-list li {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 9.6pt;
+  margin: 0 0 4.2pt 0;
+  color: #1B2A41;
+}
+.toc-list li.part {
+  margin-top: 7pt;
+  font-size: 8pt;
+  letter-spacing: 1.1pt;
+  text-transform: uppercase;
+  color: #E76F51;
+  font-weight: bold;
+}
+.toc-list a::after {
+  content: leader('.') target-counter(attr(href), page);
+  color: #7A8794;
+}
+.toc-list .sub { padding-left: 7mm; font-size: 8.8pt; color: #3E4C5A; }
+
+/* Structure */
+.lede {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 11.2pt;
+  line-height: 1.45;
+  color: #33475B;
+  border-left: 2.6pt solid #E76F51;
+  padding-left: 5mm;
+  margin: 0 0 9mm 0;
+  text-align: left;
+}
+.kicker {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.8pt;
+  letter-spacing: 1.4pt;
+  text-transform: uppercase;
+  color: #E76F51;
+  font-weight: bold;
+  margin-bottom: 2mm;
+}
+.stat-grid {
+  display: flex;
+  gap: 3mm;
+  margin: 5mm 0 8mm 0;
+}
+.stat {
+  flex: 1;
+  background: #F5F2EA;
+  border-top: 2.2pt solid #0F5E63;
+  padding: 3.2mm 3mm 3mm 3mm;
+}
+.stat .v {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 16pt;
+  font-weight: bold;
+  color: #12324A;
+  line-height: 1.1;
+}
+.stat .k {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7pt;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+  color: #5E6B78;
+  margin-top: 1.5mm;
+  line-height: 1.3;
+}
+.callout {
+  background: #F5F2EA;
+  border-left: 3pt solid #0F5E63;
+  padding: 3.6mm 4.2mm;
+  margin: 5mm 0 7mm 0;
+  break-inside: avoid;
+  font-size: 9.8pt;
+}
+.callout.coral { border-left-color: #E76F51; background: #FBF1EC; }
+.callout.navy { border-left-color: #12324A; background: #EEF2F4; }
+.callout .label {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 1.1pt;
+  text-transform: uppercase;
+  color: #0F5E63;
+  font-weight: bold;
+  margin-bottom: 1.5mm;
+}
+.callout.coral .label { color: #C24E34; }
+.callout.navy .label { color: #12324A; }
+.callout p:last-child { margin-bottom: 0; }
+
+figure {
+  margin: 6mm 0 7mm 0;
+  break-inside: avoid;
+  text-align: center;
+}
+figure img { max-width: 100%; }
+figcaption {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 8.2pt;
+  line-height: 1.35;
+  color: #5E6B78;
+  text-align: left;
+  margin-top: 2mm;
+  border-top: 0.5pt solid #D8DEE3;
+  padding-top: 1.6mm;
+}
+figcaption strong { color: #12324A; }
+.figure-narrow { max-width: 78%; margin-left: auto; margin-right: auto; }
+.figure-wide img { width: 100%; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4mm 0 7mm 0;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 8.2pt;
+  line-height: 1.3;
+  break-inside: auto;
+}
+table.long { break-inside: auto; }
+table.keep { break-inside: avoid; }
+thead { display: table-header-group; }
+tr, td, th { break-inside: avoid; }
+th {
+  background: #12324A;
+  color: #FFFFFF;
+  text-align: left;
+  padding: 2.1mm 2mm;
+  font-weight: bold;
+  vertical-align: bottom;
+}
+td {
+  padding: 1.8mm 2mm;
+  border-bottom: 0.5pt solid #DCE2E6;
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: #F7F8F8; }
+td.num, th.num { text-align: right; }
+td.c, th.c { text-align: center; }
+.table-note {
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 7.6pt;
+  color: #5E6B78;
+  margin: -4mm 0 7mm 0;
+  line-height: 1.35;
+}
+.tag {
+  display: inline-block;
+  font-family: "Liberation Sans", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.4pt;
+  text-transform: uppercase;
+  padding: 0.6mm 1.4mm;
+  border-radius: 1mm;
+  background: #E3EEEE;
+  color: #0F5E63;
+  margin-right: 1mm;
+}
+.tag.coral { background: #FBE4DB; color: #B94A31; }
+.tag.gray { background: #ECEEF0; color: #4B5A68; }
+
+.formula {
+  font-family: "Liberation Serif", serif;
+  font-size: 10.2pt;
+  background: #F7F8F8;
+  border: 0.5pt solid #DCE2E6;
+  padding: 2.6mm 3mm;
+  margin: 3mm 0 4mm 0;
+  text-align: center;
+  break-inside: avoid;
+}
+.two-col { column-count: 2; column-gap: 8mm; }
+.two-col p, .two-col li { text-align: left; }
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { padding-left: 5mm; text-indent: -5mm; }
+.checklist li::before { content: "\2713"; color: #0F5E63; font-weight: bold; margin-right: 1.8mm; }
+.small-table { font-size: 7.8pt; }
+.refs { font-size: 8.6pt; line-height: 1.4; }
+.refs li { margin-bottom: 3pt; }
+.appendix h2 { color: #12324A; }
+.mono { font-family: "Liberation Mono", monospace; font-size: 8.4pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover-note">IIIT RAICHUR<br>ML AND DS PROJECT<br>DECEMBER 2026</div>
+  <div class="cover-rule"></div>
+  <div class="eyebrow">A complete project report</div>
+  <h1 class="cover-title">Predicting 30-Day<br>Hospital Readmission</h1>
+  <p class="cover-sub">How we built, tested and interpreted a risk model for diabetes-related hospital admissions: cohort construction, statistical association, and machine-learning modelling on 99,340 admissions.</p>
+
+  <div class="cover-stats">
+    <div class="cover-stat"><div class="v">99,340</div><div class="k">admissions</div></div>
+    <div class="cover-stat"><div class="v">69,987</div><div class="k">patients</div></div>
+    <div class="cover-stat"><div class="v">11.39%</div><div class="k">30-day readmission</div></div>
+    <div class="cover-stat"><div class="v">0.2105</div><div class="k">test PR-AUC</div></div>
+    <div class="cover-stat"><div class="v">2.18&times;</div><div class="k">lift at top 10%</div></div>
+  </div>
+
+  <div class="callout" style="background:rgba(255,255,255,0.09); border-left-color:#E76F51; color:#D6E4E5; max-width:158mm;">
+    <div class="label" style="color:#F2A38F;">The one-sentence result</div>
+    <p style="color:#E9F1F2; margin:0;">The final model ranks patients usefully and is almost perfectly calibrated, but it is a triage aid for repeat high-utilisation, not a reliable detector of first-time readmission: at a top-10% review capacity it catches about one in five readmissions and misses about four in five.</p>
+  </div>
+
+  <div class="cover-bottom">
+    <div>Role A: data and EDA &nbsp;&middot;&nbsp; Role B: statistical association &nbsp;&middot;&nbsp; Role C: modelling</div>
+    <div class="right">Report generated from the Role C branch<br>Repository: kavetigagan-byte/Readmission-project</div>
+  </div>
+</section>
+
+<section class="toc-page">
+  <div class="kicker">Navigation</div>
+  <div class="toc-title">Contents</div>
+  <p class="toc-intro">The report follows the order in which the project was actually built: data, association, then prediction. Each method section answers three questions: what it is, why this project used it, and why the alternatives were not chosen.</p>
+
+  <ul class="toc-list">
+    <li class="part">Front matter</li>
+    <li><a href="#exec">Executive summary</a></li>
+    <li class="part">Part I. The problem and the data</li>
+    <li><a href="#s1">1. Why 30-day readmission</a></li>
+    <li><a href="#s2">2. The dataset</a></li>
+    <li><a href="#s3">3. Cohort construction</a></li>
+    <li><a href="#s4">4. What the data says</a></li>
+    <li class="part">Part II. Statistical association</li>
+    <li><a href="#s5">5. What Role B did and why</a></li>
+    <li class="part">Part III. Machine-learning modelling</li>
+    <li><a href="#s6">6. Design, split and leakage control</a></li>
+    <li><a href="#s7">7. Preprocessing</a></li>
+    <li><a href="#s8">8. Class imbalance and the probability correction</a></li>
+    <li><a href="#s9">9. The three models, in depth</a></li>
+    <li><a href="#s10">10. Evaluation metrics explained</a></li>
+    <li><a href="#s11">11. Results</a></li>
+    <li><a href="#s12">12. Error analysis</a></li>
+    <li><a href="#s13">13. What drives predictions: SHAP</a></li>
+    <li class="part">Part IV. Judgement and handover</li>
+    <li><a href="#s14">14. Limitations and responsible use</a></li>
+    <li><a href="#s15">15. What we would do next</a></li>
+    <li><a href="#s16">16. Reproducibility and repository state</a></li>
+    <li class="part">Appendices</li>
+    <li><a href="#glossary">A. Glossary</a></li>
+    <li><a href="#numbers">B. Number reference</a></li>
+    <li><a href="#files">C. File map and artefacts</a></li>
+    <li><a href="#references">References</a></li>
+  </ul>
+
+  <div class="callout navy" style="margin-top:8mm;">
+    <div class="label">A note on honesty</div>
+    <p>Every number in this report comes from the committed result files in the project repository, not from memory or from a separate notebook. Where the project has a weakness, the weakness is stated in the same place as the result. The test set has been evaluated three times during development, and that is reported explicitly rather than hidden.</p>
+  </div>
+</section>
+
+<h1 id="exec" class="newpage">Executive summary</h1>
+
+<p class="lede">We asked a narrow, operational question: given the information available when a patient is discharged, can we rank admissions by their risk of readmission within 30 days well enough to help a hospital team decide whom to follow up first? The answer is a qualified yes. The model is useful for prioritisation, not for ruling anyone out.</p>
+
+<div class="stat-grid">
+  <div class="stat"><div class="v">0.2105</div><div class="k">test PR-AUC<br>baseline 0.1139</div></div>
+  <div class="stat"><div class="v">0.6624</div><div class="k">test ROC-AUC<br>0.5 is chance</div></div>
+  <div class="stat"><div class="v">0.981</div><div class="k">calibration slope<br>1.0 is perfect</div></div>
+  <div class="stat"><div class="v">24.8%</div><div class="k">precision at top 10%<br>2.18&times; base rate</div></div>
+</div>
+
+<h2>The result in plain language</h2>
+
+<p>The final model is a <strong>histogram-based gradient-boosting classifier</strong>. On the held-out test set of 14,894 admissions it achieves a <strong>PR-AUC of 0.2105</strong>, against a no-skill baseline of 0.1139. PR-AUC is the area under the precision-recall curve; the baseline is simply the fraction of admissions that are positive, so the model is roughly <strong>1.85 times better than random ranking</strong> on this measure. Its ROC-AUC is 0.6624, which is modest: the model separates the two groups, but the distributions overlap substantially.</p>
+
+<p>The model is unusually well calibrated for a boosted tree. The calibration slope is 0.981 (perfect is 1.0), the intercept is -0.033 (perfect is 0), and the mean predicted risk on test is 11.36% against an observed rate of 11.39%. In practical terms, when the model says a group has about a 20% risk, about one in five of those patients is actually readmitted. That matters because a risk score that is only good at ranking but badly miscalibrated cannot be used to plan resources.</p>
+
+<p>The operational view is a <strong>capacity table</strong>. If a hospital team can review the top 2% of discharges, it flags 298 patients and catches 106 readmissions: precision 35.6%, lift 3.12 times the base rate. At the top 10%, it flags 1,489 patients and catches 370 readmissions: precision 24.8%, recall 21.8%, lift 2.18 times. At the top 20%, it catches 642 readmissions, or 37.8% of all positives. The trade-off is explicit: more capacity catches more readmissions but with a lower hit rate.</p>
+
+<div class="callout coral">
+  <div class="label">The uncomfortable finding</div>
+  <p>At the top-10% policy the model misses <strong>1,327 of 1,697 readmissions</strong>, a false-negative rate of 78.2%. The misses are not random. Recall is 8.2% for patients with no prior inpatient visit, 13.2% for one prior visit, 29.9% for two, and 78.9% for three or more. Patients with no prior inpatient visit make up 51% of all readmissions. The model has learned to recognise repeat high-utilisers; it has not solved first-time readmission.</p>
+</div>
+
+<h2>What we did, in order</h2>
+
+<ol>
+  <li><strong>Built a clean cohort (Role A).</strong> From 101,766 raw encounters we removed 3 invalid-gender records and 2,423 discharges to expired or hospice settings, leaving 99,340 admissions for 69,987 patients. We kept every admission rather than only the first one, because repeat admissions carry much of the risk and deleting them biases the model. The positive class is 11,314 admissions with a readmission in less than 30 days (11.39%).</li>
+  <li><strong>Described the data (Role A).</strong> The strongest raw signal is prior inpatient use: readmission rises from 8.6% with no prior inpatient visit to 26.4% with three or more. Repeat admissions have a 17.1% readmission rate against 9.0% for first admissions. Age is almost flat. These patterns shaped the feature set and the error analysis; they were not used to select features by peeking at the outcome.</li>
+  <li><strong>Quantified associations (Role B).</strong> A multivariable logistic regression with patient-clustered standard errors estimated adjusted odds ratios for the same 15 predictors. Prior inpatient visits (OR 1.306 per visit), discharge to a rehabilitation facility (OR 3.73 versus home), and insulin intensification (OR 1.27 for "Down" versus "No") were among the clearest associations. These are associations, not causal effects, and they are not the prediction model.</li>
+  <li><strong>Built the prediction pipeline (Role C).</strong> We used a patient-grouped 20-fold split, kept 15 pre-specified features, undersampled negatives in the training fold only, corrected the probabilities back to the natural 11.39% prevalence, and compared a dummy, an L2 logistic regression, and a histogram gradient-boosting model. Validation PR-AUC chose gradient boosting by 0.0076, just above the pre-registered 0.005 threshold.</li>
+  <li><strong>Evaluated and explained (Role C).</strong> We reported discrimination, calibration, Brier score, capacity and lift, then analysed false negatives and used SHAP to show what drives the model. The result is a calibrated ranking tool with a clear, measurable blind spot.</li>
+</ol>
+
+<h2>Why this is a useful result even though the AUC is modest</h2>
+
+<p>A ROC-AUC of 0.66 sounds unimpressive, and by the standards of benchmark machine learning it is. But the relevant question is not whether the model can replace a clinician. It is whether a limited follow-up team can use it to spend its time better than a first-come-first-served list. At the top 10%, the model concentrates readmissions at 2.18 times the base rate. That is a real, measurable improvement in targeting, and the calibration means the risk numbers can be used in planning rather than only for ordering.</p>
+
+<p>At the same time, the model is not a rule-out test. A low score does not mean safe. The 78.2% false-negative rate at the top-10% policy is the headline safety caveat. Any deployment would need to combine the score with clinical judgement, a checklist for first-time patients, and active monitoring of subgroup recall.</p>
+
+<div class="callout">
+  <div class="label">How to read the rest of this report</div>
+  <p>Sections 1 to 4 explain the clinical problem and the data. Section 5 explains Role B's association analysis and why it is not the same as prediction. Sections 6 to 10 explain every modelling choice, including what logistic regression and gradient boosting actually do, and why the alternatives were not used. Sections 11 to 13 give the results and the error analysis. Sections 14 to 16 cover limitations, next steps, and the exact state of the repository.</p>
+</div>
+
+<h1 id="s1">1. Why 30-day readmission</h1>
+
+<p class="lede">Readmission within 30 days is a common, costly and partly preventable event. It is also a useful prediction target because the decision it supports, whom to follow up after discharge, has to be made before the event and with information that is already available.</p>
+
+<h2>1.1 The clinical and policy context</h2>
+
+<p>Hospital readmission is used as a quality indicator because it sits at the intersection of three things: the patient's underlying illness, the quality of the discharge transition, and the availability of community support. In the United States, the Hospital Readmissions Reduction Program (HRRP) penalises hospitals with higher-than-expected 30-day readmission rates for selected conditions. That policy made 30 days the standard operational window, and it made readmission prediction a practical hospital analytics problem rather than only a research question.</p>
+
+<p>For a patient with diabetes, the risk is clinically plausible. Poor glycaemic control, infection, cardiovascular complications, medication changes, and inadequate follow-up can all bring someone back. The dataset we use is the well-known UCI "Diabetes 130-US hospitals" extract, which covers 130 US hospitals from 1999 to 2008. It is old, but it is public, large, and rich enough to study the modelling problem end to end. We treat it as a methods dataset, not as evidence about current practice.</p>
+
+<h2>1.2 Why the target is binary, and why 30 days</h2>
+
+<p>The raw outcome has three values: <span class="mono">NO</span>, <span class="mono">&gt;30</span>, and <span class="mono">&lt;30</span>. We collapse this into a binary target:</p>
+
+<ul>
+  <li><strong>Class 1:</strong> readmitted in less than 30 days (<span class="mono">readmitted == "&lt;30"</span>), 11,314 admissions.</li>
+  <li><strong>Class 0:</strong> not readmitted within 30 days (<span class="mono">NO</span> or <span class="mono">&gt;30</span>), 88,026 admissions.</li>
+</ul>
+
+<p>This is a deliberate simplification. A 31-day readmission is still a readmission clinically, but it is outside the 30-day quality window. Mixing it into the positive class would blur the operational question and make the label inconsistent with the policy definition. Dropping the <span class="mono">&gt;30</span> group entirely would be worse for prediction: it would change the population to which the model applies and raise the positive rate to 17.7%, so the model's probabilities would no longer describe the real discharge mix. Role B does exactly that drop as a sensitivity analysis, and the association estimates move, which shows that the choice of comparison group matters. For the prediction task we keep all admissions and treat <span class="mono">&gt;30</span> as a negative.</p>
+
+<p>We do not model the three categories separately. The operational decision is binary: should this patient receive extra transitional-care attention or not? A three-class model would add a distinction (<span class="mono">NO</span> versus <span class="mono">&gt;30</span>) that does not change that decision, while making the rare positive class harder to learn. It would also impose an ordinal structure that the categories do not really have.</p>
+
+<h2>1.3 Why not regression or survival analysis</h2>
+
+<p>The outcome is a category, not a continuous quantity. There is no "number of days until readmission" in the extract, because the data has no dates; it only records whether a readmission happened within 30 days, after 30 days, or not at all. Without dates there is no time-to-event and no censoring, so survival analysis is not identifiable. If dates were available, a survival model would be the more informative choice: it would use the timing of readmission and handle patients who were lost to follow-up. With this extract, binary classification is the honest formulation.</p>
+
+<p>For the same reason, "regression" in the ordinary sense is not appropriate. There is no continuous target to regress on. Logistic regression is used as a classifier: it produces a probability, and a threshold turns that probability into a decision.</p>
+
+<h2>1.4 What the model is allowed to be used for</h2>
+
+<p>The intended use is <strong>prioritisation for transitional care</strong>. A hospital team with limited capacity can use the score to order a discharge list and decide whom to call first. The model is not a diagnostic, not a reason to deny care, not a substitute for clinical judgement, and not a tool for increasing patient cost-sharing. Those distinctions are not decoration; they determine which metrics matter. A model that catches more true readmissions at the cost of many false alarms may be useful for a call list and harmful if it is used to restrict services.</p>
+
+<h1 id="s2">2. The dataset</h1>
+
+<p class="lede">The raw extract contains 101,766 inpatient encounters for 71,518 patients across 130 US hospitals, with 50 columns covering demographics, admission details, diagnoses, laboratory results, medications, and the readmission label. It is large enough to fit a flexible model, but messy enough that the cleaning decisions matter as much as the algorithm.</p>
+
+<h2>2.1 What is in the raw data</h2>
+
+<p>Each row is a hospital encounter, not a patient. A patient can appear several times. The columns fall into five groups:</p>
+
+<table>
+  <thead><tr><th style="width:26%">Group</th><th>Examples</th><th style="width:30%">Use in this project</th></tr></thead>
+  <tbody>
+    <tr><td>Identifiers and demographics</td><td><span class="mono">encounter_id</span>, <span class="mono">patient_nbr</span>, race, gender, age</td><td>Identifiers excluded from features; age, race and gender retained</td></tr>
+    <tr><td>Admission and discharge</td><td>admission type, discharge disposition, source, time in hospital</td><td>Retained after grouping sparse codes</td></tr>
+    <tr><td>Diagnosis</td><td><span class="mono">diag_1</span>, <span class="mono">diag_2</span>, <span class="mono">diag_3</span> (ICD-9)</td><td><span class="mono">diag_1</span> grouped into clinical categories; <span class="mono">diag_2</span> and <span class="mono">diag_3</span> dropped</td></tr>
+    <tr><td>Utilisation and tests</td><td>prior inpatient, emergency and outpatient visits; lab procedures; medications; number of diagnoses</td><td>Retained as numeric features</td></tr>
+    <tr><td>Treatment and outcome</td><td>HbA1c result, insulin, diabetes medications, readmission label</td><td>A1C and insulin retained; medication columns mostly dropped; readmission is the target</td></tr>
+  </tbody>
+</table>
+
+<p>Many columns are identifiers, free-text-like codes, or near-duplicates. Others, such as <span class="mono">weight</span>, are missing for most patients. The raw data also uses "?" for missing values, which pandas would otherwise read as text. Role A's cleaning pipeline handles these issues explicitly.</p>
+
+<h2>2.2 The raw outcome distribution</h2>
+
+<table>
+  <thead><tr><th>Raw label</th><th class="num">Admissions</th><th class="num">Share</th><th>Meaning in the binary target</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">NO</span></td><td class="num">54,864</td><td class="num">53.9%</td><td>Class 0</td></tr>
+    <tr><td><span class="mono">&gt;30</span></td><td class="num">35,545</td><td class="num">34.9%</td><td>Class 0 (outside the 30-day window)</td></tr>
+    <tr><td><span class="mono">&lt;30</span></td><td class="num">11,357</td><td class="num">11.2%</td><td>Class 1</td></tr>
+    <tr><td><strong>Total</strong></td><td class="num"><strong>101,766</strong></td><td class="num"><strong>100%</strong></td><td></td></tr>
+  </tbody>
+</table>
+<p class="table-note">Counts are from the raw CSV. After cleaning, the positive count becomes 11,314 because 43 positive encounters belong to invalid or excluded rows.</p>
+
+<h2>2.3 Why the dataset is suitable, and what it cannot tell us</h2>
+
+<p>The dataset is suitable because it has a clear outcome, a realistic mix of numeric and categorical predictors, repeated patients (which forces us to think about leakage), and enough rows to compare models without the result being dominated by noise. It is also widely used, so the broad patterns are recognisable and the modelling choices can be compared with published work.</p>
+
+<p>It is limited in four ways that matter for interpretation. First, it is historical: 1999 to 2008, before many current electronic health record systems and before modern diabetes medications. Second, it covers 130 hospitals but does not identify them, so we cannot model hospital-level effects or validate across sites. Third, readmission is ascertained from the same extract; a readmission to a hospital outside the network may be missing, which adds label noise. Fourth, the features are administrative and claims-like, not a full clinical record: there are no vital signs, no renal function, no medication doses, and no social determinants. These limits do not invalidate the methods, but they cap what the results can mean.</p>
+
+<h1 id="s3">3. Cohort construction</h1>
+
+<p class="lede">The cleaning pipeline turns 101,766 raw encounters into 99,340 analysable admissions for 69,987 patients. The key decision is to keep every eligible admission rather than only each patient's first one. That decision preserves the highest-risk patients and avoids a subtle but serious selection bias.</p>
+
+<h2>3.1 The cleaning steps</h2>
+
+<table>
+  <thead><tr><th style="width:8%">Step</th><th>Operation</th><th class="num">Rows before</th><th class="num">Rows after</th><th class="num">Removed</th><th style="width:30%">Why</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>Start from raw encounters</td><td class="num">101,766</td><td class="num">101,766</td><td class="num">0</td><td>Full extract</td></tr>
+    <tr><td class="c">2</td><td>Remove invalid gender</td><td class="num">101,766</td><td class="num">101,763</td><td class="num">3</td><td>Three records with <span class="mono">Unknown/Invalid</span>; too few to model and not a meaningful category</td></tr>
+    <tr><td class="c">3</td><td>Remove expired or hospice discharges</td><td class="num">101,763</td><td class="num">99,340</td><td class="num">2,423</td><td>These patients cannot be readmitted; keeping them would create guaranteed negatives and teach the model a spurious rule</td></tr>
+    <tr><td class="c">4</td><td>Keep all remaining admissions (v2)</td><td class="num">99,340</td><td class="num">99,340</td><td class="num">0</td><td>Repeat admissions are informative and high-risk; see below</td></tr>
+  </tbody>
+</table>
+
+<p>The expired/hospice filter uses discharge disposition codes 11, 13, 14, 19, 20 and 21. These are discharges to hospice or death. A readmission is impossible, so including them would bias the base rate downward and give the model a category that looks protective only because the patient died. This is a form of label leakage through the outcome definition, and it is worth removing even though it costs 2,423 rows.</p>
+
+<h2>3.2 Version 1 versus version 2: the first-admission question</h2>
+
+<p>An earlier version of the cohort kept only the first encounter for each patient. That produced 69,987 rows and 6,285 positives (9.0%). It is a common way to avoid repeated-patient leakage, but it solves the problem by throwing away information and by changing the population.</p>
+
+<table>
+  <thead><tr><th>Property</th><th class="num">v1: first encounter only</th><th class="num">v2: all admissions (chosen)</th></tr></thead>
+  <tbody>
+    <tr><td>Admissions</td><td class="num">69,987</td><td class="num">99,340</td></tr>
+    <tr><td>Patients</td><td class="num">69,987</td><td class="num">69,987</td></tr>
+    <tr><td>Positives</td><td class="num">6,285</td><td class="num">11,314</td></tr>
+    <tr><td>Prevalence</td><td class="num">8.98%</td><td class="num">11.39%</td></tr>
+    <tr><td>Repeat-patient rows</td><td class="num">0</td><td class="num">45,694 (46.0%)</td></tr>
+    <tr><td>Patients with more than one admission</td><td class="num">0</td><td class="num">16,341</td></tr>
+  </tbody>
+</table>
+
+<p>Version 2 keeps every eligible admission. The reason is not that repeated rows are independent; they are not, and that is why the split is grouped by patient and the association analysis uses clustered standard errors. The reason is that dropping all but the first admission removes 5,029 positives and, more importantly, removes the patients who are readmitted most often. Those patients are exactly the ones a transitional-care programme is trying to reach.</p>
+
+<p>The project tested the alternative directly. Capping each patient's positive rows at 10 changed test PR-AUC by less than 0.001. Keeping only the first 10 admissions per patient reduced PR-AUC from 0.1984 to 0.1892. Dropping patients with more than 10 admissions reduced it to 0.1807. The aggressive deletions also removed the highest-risk group: patients with more than 10 admissions have a 40.8% readmission rate, against 11.4% overall, and hold 5.07% of all positives. Deleting them makes the model look cleaner and makes it less useful for the people who need it most.</p>
+
+<div class="callout">
+  <div class="label">Why grouping, not deletion, is the right fix</div>
+  <p>Repeated admissions create dependence, but dependence is a property of the evaluation, not a reason to delete data. The correct fix is to keep every row and make sure that all rows for one patient land in the same split. That is what a patient-grouped split does. The grouped split removes the leakage without removing the high-risk patients.</p>
+</div>
+
+<h2>3.3 What the final cohort contains</h2>
+
+<p>The final v2 table has 20 columns: 15 model attributes and 5 auxiliary columns. The auxiliary columns are <span class="mono">encounter_id</span>, <span class="mono">patient_nbr</span>, <span class="mono">target</span>, <span class="mono">is_first_encounter</span>, and <span class="mono">n_stays_total</span>. None of the last three are used as features. <span class="mono">n_stays_total</span> counts all retained encounters for a patient, including future ones, so using it would leak the answer. <span class="mono">is_first_encounter</span> is a cohort flag, not a discharge-time variable. <span class="mono">patient_nbr</span> is the grouping key and nothing else.</p>
+
+<p>There are no null values in the processed Parquet file, but that does not mean the raw data had no missing information. Missing race was mapped to an explicit <span class="mono">Unknown</span> category; missing primary diagnosis was mapped to <span class="mono">Missing</span>; and <span class="mono">A1Cresult = None</span> means "not measured", not "missing". Those are substantive categories, and treating them as nulls would discard information. The modelling pipeline still contains imputers as a defensive measure for future data, but in this cohort they have nothing to fill.</p>
+
+<h2>3.4 The target and the class balance</h2>
+
+<p>After cleaning, 11,314 of 99,340 admissions are positive. That is a prevalence of 11.39%, or about one positive for every 7.8 negatives. This imbalance is the single most important fact for evaluation. A model that predicts "no" for everyone is 88.6% accurate and completely useless. That is why accuracy is not the headline metric and why the report leads with PR-AUC, recall at capacity, and calibration.</p>
+
+<h1 id="s4">4. What the data says</h1>
+
+<p class="lede">Before fitting any model, we described the cohort. The purpose is not to fish for features or to pre-select variables using the outcome. It is to check that the data behaves as clinical reasoning predicts, to understand where the signal is, and to know which subgroups the model is likely to fail.</p>
+
+<h2>4.1 The outcome is unbalanced</h2>
+
+<figure>
+  <img src="assets/eda_target.png" alt="Bar chart of readmission class balance">
+  <figcaption><strong>Figure 1.</strong> Class balance in the v2 cohort. 11,314 admissions (11.39%) are readmitted within 30 days; 88,026 are not. The dashed expectation for a no-skill classifier is the positive rate itself.</figcaption>
+</figure>
+
+<p>The imbalance is not extreme enough to make learning impossible, but it is large enough that a model optimising plain accuracy will mostly learn to say "no". This is why the training set is rebalanced and why the evaluation focuses on the positive class.</p>
+
+<h2>4.2 Prior inpatient use is the strongest raw signal</h2>
+
+<figure>
+  <img src="assets/eda_inpatient.png" alt="Readmission rate by number of prior inpatient visits">
+  <figcaption><strong>Figure 2.</strong> Readmission rate rises monotonically with prior inpatient visits: 8.6% at zero, 13.3% at one, 17.9% at two, and 26.4% at three or more. The zero-visit group is large (66,242 admissions) and contains many of the cases the final model misses.</figcaption>
+</figure>
+
+<p>This gradient is the clearest structure in the data. It is also a warning. A model that relies heavily on prior inpatient use will perform well on repeat high-utilisers and poorly on first-time patients. That is exactly the pattern we find in the error analysis, and it is better to know it before deployment than after.</p>
+
+<h2>4.3 Discharge destination matters</h2>
+
+<figure>
+  <img src="assets/eda_discharge.png" alt="Readmission rate by discharge disposition">
+  <figcaption><strong>Figure 3.</strong> Readmission rate by discharge disposition code, for codes with at least 100 admissions. Discharge to home (code 1) has a 9.3% rate; discharge to a rehabilitation facility (code 22) has a 27.7% rate. Code 18 is an unknown/Null category and should not be over-interpreted.</figcaption>
+</figure>
+
+<p>Discharge destination is partly a proxy for severity and social support. A patient sent to a rehabilitation facility is likely to be more complex than one sent home, so the higher rate is not evidence that rehabilitation causes readmission. This is a recurring theme: the data is observational, and almost every predictor is entangled with severity.</p>
+
+<h2>4.4 Repeat admissions are higher risk</h2>
+
+<figure>
+  <img src="assets/eda_first_repeat.png" alt="Readmission rate for first versus repeat admissions">
+  <figcaption><strong>Figure 4.</strong> Repeat admissions have a 17.1% readmission rate, against 9.0% for first admissions. This is why deleting repeat rows would remove a high-risk group and why the split must group by patient.</figcaption>
+</figure>
+
+<h2>4.5 Age, insulin and HbA1c are weaker or non-monotone</h2>
+
+<p>Age is almost flat: 11.2% for under 40, 10.7% for 40 to 49, 9.8% for 50 to 59, 11.3% for 60 to 69, 12.1% for 70 to 79, and 12.5% for 80 and over. The oldest patients are at slightly higher risk, but age is not a strong discriminator on its own.</p>
+
+<p>Insulin shows a more interesting pattern: 14.2% for "Down", 10.2% for "No", 11.4% for "Steady", and 13.3% for "Up". Any change in insulin, in either direction, is associated with higher risk than no insulin. HbA1c is weak and non-monotone: 10.1% for above 7, 9.9% for above 8, 11.7% for not measured, and 9.8% for normal. The "not measured" group is the largest (82,506 admissions), which makes the category partly a marker of care process rather than glycaemic control.</p>
+
+<div class="callout">
+  <div class="label">How EDA was used, and how it was not</div>
+  <p>EDA told us where the signal was and which subgroups would be hard. It did not decide the feature set. The 15 attributes were fixed in the experiment specification before modelling, from clinical reasoning and availability at discharge. Choosing features by their univariate association with the outcome, especially on the full dataset, would let the test set influence the model and inflate the reported score.</p>
+</div>
+
+<h1 id="s5">5. What Role B did and why</h1>
+
+<p class="lede">Role B asked a different question from Role C. Instead of "who will be readmitted next?", it asked "which patient characteristics are associated with readmission, after adjusting for the others?". That is an inference question, and it needs a different design, a different model, and a different vocabulary from prediction.</p>
+
+<h2>5.1 Descriptive, univariate and multivariable analysis</h2>
+
+<p>Role B produced three layers of evidence. The descriptive layer summarises the cohort: counts, percentages, medians and interquartile ranges for each predictor. The univariate layer fits one logistic regression per predictor and reports a crude odds ratio, a confidence interval and a p-value. The multivariable layer fits all 15 predictors together, so each odds ratio is adjusted for the others.</p>
+
+<p>The multivariable model is a binomial generalised linear model with a logit link. It is fitted on all 99,340 admissions and uses <strong>patient-clustered robust standard errors</strong>, with <span class="mono">patient_nbr</span> as the cluster. Clustering matters because 16,341 patients contribute more than one admission. Ordinary standard errors assume independent rows; with repeated patients they are too small, which makes associations look more certain than they are. The clustered version allows arbitrary correlation within a patient while treating different patients as independent.</p>
+
+<p>Role B also ran a sensitivity analysis on a different cohort: <span class="mono">&lt;30</span> versus <span class="mono">NO</span> only, excluding the 35,502 <span class="mono">&gt;30</span> admissions. That cohort has 63,838 admissions and 57,134 patients, with a positive prevalence of 17.72%. It answers a different estimand: "among people who either were not readmitted or were readmitted within 30 days, what is associated with the early readmission?". Comparing the two sets of odds ratios shows how much the results depend on the definition of the comparison group.</p>
+
+<h2>5.2 Why logistic regression is the right tool for association</h2>
+
+<p>For inference, logistic regression has three properties that matter. First, its coefficients are on a log-odds scale, so exponentiating them gives an odds ratio that is easy to explain. Second, the model is linear in the log-odds, which makes the adjustment explicit: each coefficient is the change in log-odds associated with a one-unit change in that predictor, holding the others fixed. Third, the model produces standard errors and confidence intervals, which is exactly what an association claim needs.</p>
+
+<p>The price is that the model is linear on the log-odds scale. It cannot represent a threshold effect or an interaction unless the analyst adds the term. That is a limitation for prediction, but it is not a bug for inference: a transparent, additive model is easier to defend and easier to communicate than a black box. Role B's goal was to estimate adjusted associations, not to maximise discrimination.</p>
+
+<div class="callout navy">
+  <div class="label">Association is not prediction, and neither is causation</div>
+  <p>An odds ratio of 1.31 for prior inpatient visits means that, in this cohort and after adjustment, each additional prior inpatient visit is associated with 31% higher odds of readmission. It does not mean that giving a patient an extra prior visit would cause a 31% increase, and it does not mean the model will rank that patient 31% higher. Prediction and inference optimise different things: prediction minimises out-of-sample loss, inference estimates a parameter with uncertainty. Role B did the second; Role C did the first.</p>
+</div>
+
+<h2>5.3 What the association analysis found</h2>
+
+<table>
+  <thead><tr><th style="width:38%">Predictor (comparison)</th><th class="num">Adjusted OR</th><th class="num">95% CI</th><th>Reading</th></tr></thead>
+  <tbody>
+    <tr><td>Prior inpatient visits (per visit)</td><td class="num">1.306</td><td class="num">1.289 to 1.324</td><td>Strongest numerical association</td></tr>
+    <tr><td>Prior emergency visits (per visit)</td><td class="num">1.037</td><td class="num">1.011 to 1.063</td><td>Small but clear</td></tr>
+    <tr><td>Number of diagnoses (per diagnosis)</td><td class="num">1.038</td><td class="num">1.025 to 1.051</td><td>Small but clear</td></tr>
+    <tr><td>Time in hospital (per day)</td><td class="num">1.004</td><td class="num">0.996 to 1.012</td><td>Not clear at 5%</td></tr>
+    <tr><td>Discharge to rehab facility (code 22 vs home)</td><td class="num">3.73</td><td class="num">3.34 to 4.17</td><td>Large association; severity proxy</td></tr>
+    <tr><td>Discharge to SNF (code 3 vs home)</td><td class="num">1.51</td><td class="num">1.42 to 1.61</td><td>Higher than home</td></tr>
+    <tr><td>Discharge with home health (code 6 vs home)</td><td class="num">1.24</td><td class="num">1.16 to 1.32</td><td>Slightly higher than home</td></tr>
+    <tr><td>Insulin "Down" (vs "No")</td><td class="num">1.27</td><td class="num">1.19 to 1.35</td><td>Any insulin change is higher risk</td></tr>
+    <tr><td>Insulin "Steady" (vs "No")</td><td class="num">1.11</td><td class="num">1.05 to 1.16</td><td>Small increase</td></tr>
+    <tr><td>HbA1c above 8 (vs not measured)</td><td class="num">0.87</td><td class="num">0.80 to 0.95</td><td>Measured HbA1c is protective, likely a care-process marker</td></tr>
+    <tr><td>Age 15 to 24 (vs 75 to 84)</td><td class="num">0.59</td><td class="num">0.42 to 0.84</td><td>Younger patients lower risk in this cohort</td></tr>
+    <tr><td>Male (vs female)</td><td class="num">1.03</td><td class="num">0.99 to 1.08</td><td>Not clear</td></tr>
+  </tbody>
+</table>
+<p class="table-note">B5 main cohort, n = 99,340 admissions, 69,987 patient clusters. OR = odds ratio; CI = confidence interval. These are adjusted associations, not causal effects. Full category-level estimates are in <span class="mono">results/statistical_analysis/adjusted_associations.csv</span>.</p>
+
+<p>Two features of this table are important for the modelling chapter. First, the associations are mostly small. The pseudo R-squared of the multivariable model is 0.033, which means the 15 predictors explain only a small fraction of the variation in the outcome. That is normal for readmission and it is a warning against expecting a high AUC. Second, discharge destination and prior inpatient use dominate. Those are also the features the prediction model relies on most, which is consistent but not proof that the model is "right".</p>
+
+<p>Role B also checked multicollinearity. The variance inflation factors for the seven numerical predictors range from 1.03 to 1.36, well below the usual concern threshold of 5 or 10. The largest Spearman correlation is 0.463 between time in hospital and number of medications. So the numerical predictors are not redundant. The categorical dummy matrix was not included in the VIF calculation, which is a limitation: sparse discharge categories can still be collinear.</p>
+
+<p>After Benjamini-Hochberg adjustment across the 15 predictor-level tests, 14 of 15 predictors remained significant; gender was the exception. That does not mean every category within a predictor is significant, and it does not mean the associations are large. With 99,340 rows, even a tiny effect can be statistically clear. The confidence intervals are the better guide to practical importance.</p>
+
+<h2>5.4 What the sensitivity analysis showed</h2>
+
+<p>Changing the comparison group changed some estimates substantially. Prior inpatient visits moved from OR 1.306 in the main cohort to 1.577 in the sensitivity cohort. Prior emergency visits moved from 1.037 to 1.209. Prior outpatient visits moved from 0.998 (essentially null) to 1.045. These are not contradictions; they are different estimands. In the main cohort, a patient readmitted after 30 days is a negative; in the sensitivity cohort, that patient is removed entirely. Removing them changes the mix of severities and therefore the adjusted associations.</p>
+
+<p>The lesson is not that one definition is correct. The lesson is that the outcome definition is part of the research question, and any association claim has to state which comparison group it uses. For the prediction model, we keep the main cohort because the operational task is to rank the full discharge population, including patients who might return after 30 days.</p>
+
+<h2>5.5 Why Role B's model is not the prediction model</h2>
+
+<p>It is tempting to take the multivariable logistic regression from Role B and use it to score patients. We did not, for four reasons. First, it was fitted on all the data, with no held-out set, so its in-sample fit is not evidence of out-of-sample performance. Second, it was designed for estimation, not for discrimination; the coefficients are not selected or regularised to maximise ranking. Third, it is not calibrated for the operational population in the way a prediction model must be, and it has no capacity analysis. Fourth, it does not address the class imbalance or the repeated-patient structure in the way the prediction pipeline does.</p>
+
+<p>Role C's logistic regression is the predictive counterpart. It uses the same 15 attributes, but it is fitted on a training fold, regularised, tuned on validation PR-AUC, and evaluated on a held-out test set with calibration and capacity metrics. The comparison between the two is informative: the association model tells us which variables matter and in what direction; the prediction model tells us how well a score built from them can rank patients.</p>
+
+<h1 id="s6">6. Design, split and leakage control</h1>
+
+<p class="lede">The modelling pipeline is a sequence of decisions, each of which can silently inflate the reported score if it is made in the wrong order. The most important decision is the split: all rows for a patient must land in exactly one of train, validation or test.</p>
+
+<figure class="figure-wide">
+  <img src="assets/flow.png" alt="Pipeline flow from cohort to models">
+  <figcaption><strong>Figure 5.</strong> The modelling pipeline. The cohort is split by patient, preprocessed inside a pipeline fitted on training data only, rebalanced in the training fold only, and passed to three models: a dummy, a logistic regression and a gradient-boosting classifier.</figcaption>
+</figure>
+
+<h2>6.1 The split</h2>
+
+<p>We used <span class="mono">StratifiedGroupKFold(n_splits=20, shuffle=True, random_state=42)</span>, stratified on the first-encounter label and grouped by <span class="mono">patient_nbr</span>. Folds 0 to 2 form the test set, folds 3 to 5 form the validation set, and folds 6 to 19 form the training set. Every row of a patient inherits that patient's fold. The code asserts that no patient appears in more than one fold.</p>
+
+<table>
+  <thead><tr><th>Split</th><th class="num">Patients</th><th class="num">Admissions</th><th class="num">Positives</th><th class="num">Prevalence</th><th class="num">Share of rows</th></tr></thead>
+  <tbody>
+    <tr><td>Train</td><td class="num">48,991</td><td class="num">69,548</td><td class="num">7,948</td><td class="num">11.43%</td><td class="num">70.0%</td></tr>
+    <tr><td>Validation</td><td class="num">10,497</td><td class="num">14,898</td><td class="num">1,669</td><td class="num">11.20%</td><td class="num">15.0%</td></tr>
+    <tr><td>Test</td><td class="num">10,499</td><td class="num">14,894</td><td class="num">1,697</td><td class="num">11.39%</td><td class="num">15.0%</td></tr>
+  </tbody>
+</table>
+<p class="table-note">From <span class="mono">results/split_summary.json</span>. The natural prevalence is preserved in validation and test. The training fold is undersampled later; the table shows the natural training rows before sampling.</p>
+
+<h2>6.2 Why the split is grouped by patient</h2>
+
+<p>16,341 patients have more than one admission, and those patients supply 45,694 of the 99,340 rows, or 46.0% of the data. A random row-level split would put some of a patient's admissions in training and others in test. The model could then memorise patient-specific patterns, such as a particular combination of diagnosis codes and discharge destination, and appear to generalise when it is really recognising the person. The test score would be optimistic and the model would fail on new patients.</p>
+
+<p>Grouping removes that path completely. A patient is either in training, or in validation, or in test, never in two. The cost is that the effective sample size for evaluation is the number of patients, not the number of rows, because rows within a patient are correlated. That is why the split sizes in the table are reported in both patients and rows, and why the error analysis is careful about subgroup counts.</p>
+
+<div class="callout coral">
+  <div class="label">The leakage trap that grouping fixes</div>
+  <p>Suppose patient 123 has four admissions, three in training and one in test. A flexible model can learn the patient's signature from the three training rows and predict the fourth almost perfectly. The test score goes up, but nothing has been learned about readmission in general. Grouping by <span class="mono">patient_nbr</span> makes this impossible.</p>
+</div>
+
+<h2>6.3 Why 20 folds and a 70/15/15 split</h2>
+
+<p>Twenty folds give three folds to test and three to validation, each about 5% of the patients. That produces a test set of roughly 10,500 patients and 14,900 admissions, large enough for stable precision and recall estimates, while leaving 70% of the rows for training. A 70/15/15 split is a reasonable compromise: the training set is large enough to fit a flexible model, and the validation and test sets are large enough to detect meaningful differences. A single 80/20 split would give a larger test set but no separate validation set for tuning; a 60/20/20 split would shrink training for little gain.</p>
+
+<p>The folds are created once and written to <span class="mono">data/processed/split/split_assignment.csv</span>. Every model uses the same file. This is not a small detail: if each script re-created the split with a different seed, the validation and test sets would differ between models, and the comparison would be meaningless.</p>
+
+<h2>6.4 Why stratification</h2>
+
+<p>The split is stratified on the first-encounter label, not on every row. Stratifying on every row would be complicated by the grouping constraint and would not add much: the positive rate is stable across folds. In practice the per-fold prevalence stays close to 11.39%, and the validation and test sets land at 11.20% and 11.39%. That is close enough that the metrics are comparable, and the slight variation is a useful reminder that the test estimate has sampling noise.</p>
+
+<h2>6.5 Leakage controls beyond the split</h2>
+
+<p>The pipeline enforces several guards:</p>
+
+<ul class="checklist">
+  <li><span class="mono">encounter_id</span>, <span class="mono">patient_nbr</span>, <span class="mono">target</span>, <span class="mono">is_first_encounter</span> and <span class="mono">n_stays_total</span> are forbidden as features. The training scripts assert this.</li>
+  <li><span class="mono">n_stays_total</span> counts future admissions, so it would leak the outcome. It is never used, not even as a weight.</li>
+  <li>All preprocessing is inside a scikit-learn <span class="mono">Pipeline</span>, fitted on the training data only. The validation and test rows are transformed with the training medians, modes and category vocabulary.</li>
+  <li>Undersampling is applied after the split, to training rows only. Validation and test keep the natural prevalence.</li>
+  <li>Hyperparameters are selected on validation PR-AUC, never on test. Test is opened only for the final evaluation.</li>
+  <li>The feature list is fixed in <span class="mono">src/config.py</span> and checked against the spec. It is not re-derived from the data.</li>
+</ul>
+
+<h2>6.6 The test-set discipline, stated honestly</h2>
+
+<p>The protocol says test should be evaluated once, at the end. In practice the repository records three test evaluations: the logistic regression, a simple-logistic threshold analysis, and the gradient-boosting model. The count is stored in <span class="mono">results/final_metrics.json</span> under <span class="mono">test_evaluation_count_observed: 3</span>, and it is repeated here rather than hidden.</p>
+
+<p>This matters because repeated peeking at a small test set can make the final number look better than it is. Model selection used validation, not test, so the headline choice is not directly test-driven. But the test set is no longer a pristine holdout. The correct response is not to pretend otherwise; it is to treat the test number as an optimistic estimate and to require a fresh external or temporal validation before deployment. Section 14 returns to this point.</p>
+
+<h1 id="s7">7. Preprocessing</h1>
+
+<p class="lede">Preprocessing is where leakage most often enters a project, and where a lot of unnecessary complexity can be avoided. We used a small, explicit pipeline: median imputation for numeric columns, most-frequent imputation for categorical columns, one-hot encoding, and standardisation only for the linear model.</p>
+
+<h2>7.1 The 15 attributes and why each is there</h2>
+
+<table class="long">
+  <thead><tr><th style="width:25%">Attribute</th><th style="width:12%">Type</th><th>What it measures</th><th style="width:27%">Why it is included</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">age</span></td><td>Numeric</td><td>Midpoint of the 10-year age band (5 to 95)</td><td>Age is a basic risk marker and is available at discharge</td></tr>
+    <tr><td><span class="mono">gender</span></td><td>Categorical</td><td>Female, male (invalid removed)</td><td>Basic demographic; kept for completeness and fairness monitoring</td></tr>
+    <tr><td><span class="mono">race</span></td><td>Categorical</td><td>Recorded race, including Unknown</td><td>Recorded demographic; sensitive, and audited in limitations</td></tr>
+    <tr><td><span class="mono">time_in_hospital</span></td><td>Numeric</td><td>Length of the index stay in days</td><td>Proxy for severity and care intensity</td></tr>
+    <tr><td><span class="mono">number_inpatient</span></td><td>Numeric</td><td>Prior inpatient visits in the year before</td><td>Strongest raw signal; captures prior utilisation</td></tr>
+    <tr><td><span class="mono">number_emergency</span></td><td>Numeric</td><td>Prior emergency visits in the year before</td><td>Captures instability and acute care use</td></tr>
+    <tr><td><span class="mono">number_outpatient</span></td><td>Numeric</td><td>Prior outpatient visits in the year before</td><td>Captures ambulatory engagement</td></tr>
+    <tr><td><span class="mono">num_lab_procedures</span></td><td>Numeric</td><td>Number of lab tests during the stay</td><td>Proxy for diagnostic intensity and complexity</td></tr>
+    <tr><td><span class="mono">num_medications</span></td><td>Numeric</td><td>Number of distinct medications</td><td>Proxy for comorbidity and regimen complexity</td></tr>
+    <tr><td><span class="mono">number_diagnoses</span></td><td>Numeric</td><td>Number of diagnoses on the record</td><td>Comorbidity burden</td></tr>
+    <tr><td><span class="mono">admission_type_id</span></td><td>Categorical</td><td>Emergency, urgent, elective, other</td><td>How the patient entered; severity and pathway</td></tr>
+    <tr><td><span class="mono">discharge_disposition_id</span></td><td>Categorical</td><td>Destination after discharge</td><td>Strong association; proxy for support and severity</td></tr>
+    <tr><td><span class="mono">diag_1_group</span></td><td>Categorical</td><td>Primary ICD-9 diagnosis grouped into clinical categories</td><td>Main reason for the stay</td></tr>
+    <tr><td><span class="mono">A1Cresult</span></td><td>Categorical</td><td>HbA1c result category, including "None" for not measured</td><td>Glycaemic control and care process</td></tr>
+    <tr><td><span class="mono">insulin</span></td><td>Categorical</td><td>Insulin status: No, Steady, Up, Down</td><td>Treatment intensity and change</td></tr>
+  </tbody>
+</table>
+
+<p>The list was fixed before modelling, from clinical reasoning and from what is available at discharge. It was not selected by running a univariate test on the full data. That distinction matters: if we had chosen the 15 features by their association with the outcome on all 99,340 rows, the test rows would have influenced the feature set, and the test score would be optimistically biased.</p>
+
+<h2>7.2 What was deliberately left out</h2>
+
+<table>
+  <thead><tr><th style="width:30%">Left out</th><th>Reason</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">encounter_id</span>, <span class="mono">patient_nbr</span></td><td>Identifiers, not clinical information; <span class="mono">patient_nbr</span> is used only for grouping</td></tr>
+    <tr><td><span class="mono">target</span>, <span class="mono">is_first_encounter</span>, <span class="mono">n_stays_total</span></td><td>Outcome or outcome-derived; <span class="mono">n_stays_total</span> includes future admissions</td></tr>
+    <tr><td><span class="mono">diag_2</span>, <span class="mono">diag_3</span></td><td>Secondary diagnoses are sparse, coded inconsistently, and would add many categories for a modest gain</td></tr>
+    <tr><td>Individual medication columns</td><td>Many columns, heavy collinearity, and the regimen is already summarised by <span class="mono">num_medications</span> and <span class="mono">insulin</span></td></tr>
+    <tr><td><span class="mono">weight</span>, <span class="mono">payer_code</span>, <span class="mono">medical_specialty</span></td><td>High missingness or administrative coding; not reliably available at discharge</td></tr>
+    <tr><td>Hospital identifier</td><td>Not present in the public extract; would be needed for cluster effects and site validation</td></tr>
+  </tbody>
+</table>
+
+<p>This is a deliberately conservative feature set. A richer set might improve discrimination, but it would also increase the risk of overfitting, leakage and unstable coding. With 99,340 rows and 70 columns after one-hot encoding, the current set is already large enough to fit a flexible model. Adding more variables is a hypothesis for future work, not a free lunch.</p>
+
+<h2>7.3 Numeric preprocessing</h2>
+
+<p>Numeric columns are imputed with the <strong>median</strong> and, for logistic regression only, standardised to mean zero and unit variance. The median is preferred to the mean because it is robust to skew and outliers; lab counts and prior visits are right-skewed. Standardisation puts the coefficients on a comparable scale and helps the lbfgs optimiser converge. Trees do not need it: a split on <span class="mono">number_inpatient &lt;= 2</span> is unchanged by a monotone rescaling.</p>
+
+<p>In the v2 cohort there are no missing numeric values, so the imputer never fires. It is kept in the pipeline because production data will have missing values, and because removing it would make the pipeline less robust for no benefit. The same logic applies to the categorical imputer.</p>
+
+<h2>7.4 Categorical preprocessing</h2>
+
+<p>Categorical columns are imputed with the most frequent value and one-hot encoded. One-hot encoding is the right default because the categories are nominal, not ordered. Discharge code 22 is not "greater than" code 3 in any clinical sense; treating the codes as a single numeric variable would impose a false order. One-hot encoding also lets the model learn a separate effect for each destination.</p>
+
+<p>The encoder uses <span class="mono">handle_unknown="ignore"</span>. In training there are no unseen categories, but in production a new discharge code may appear. Ignoring it produces an all-zero row for that feature rather than an error, which is the safer failure mode.</p>
+
+<p>One subtlety: <span class="mono">A1Cresult = "None"</span> means "not measured", not "missing". Pandas' default CSV reader treats the string "None" as a missing value, so the loader uses <span class="mono">keep_default_na=False</span> to preserve it. If we had let it become NaN, the most-frequent imputer would have replaced it with the majority category, and we would have lost the distinction between "not measured" and "measured as normal". That distinction is clinically meaningful and is retained as its own category.</p>
+
+<h2>7.5 The 70-column feature matrix</h2>
+
+<p>After one-hot encoding, the 15 attributes expand to <strong>70 numeric columns</strong>. The expansion is modest because the categorical cardinalities are modest: age is already numeric, gender has two levels, race has five, admission type has a handful, discharge disposition has around 20 after grouping, diagnosis group has 10, A1C has four, and insulin has four. A tree model could in principle use native categorical splits, but scikit-learn's histogram gradient boosting requires dense input in this version, and one-hot encoding keeps the preprocessing identical for both models. That is a pragmatic choice, not a claim that one-hot is always optimal for trees.</p>
+
+<div class="callout">
+  <div class="label">Why the pipeline is a single object</div>
+  <p>Keeping imputation, encoding and scaling inside a scikit-learn <span class="mono">Pipeline</span> means the transformations are fitted on training data and then applied unchanged to validation, test and future patients. If we had computed the median on the full dataset before splitting, the test rows would have influenced the preprocessing, which is a subtle form of leakage. The pipeline makes the correct order the default.</p>
+</div>
+
+<h1 id="s8">8. Class imbalance and the probability correction</h1>
+
+<p class="lede">Only 11.39% of admissions are positive. A model trained on that ratio can get a low loss by predicting a low probability for almost everyone. We rebalance the training set, but rebalancing changes the meaning of the predicted probabilities, so we also correct them back before reporting anything.</p>
+
+<h2>8.1 The accuracy trap</h2>
+
+<p>The dummy baseline predicts "no readmission" for every patient. It is 88.6% accurate on test. It catches zero readmissions. If the project had reported accuracy, the dummy would look better than many useful models. This is the classic imbalance trap: accuracy rewards the majority class, and the majority class is not the one the hospital cares about.</p>
+
+<p>The same logic explains why F1 alone is not enough. F1 balances precision and recall at one threshold, but the threshold is a policy choice, and the operational question is usually "how many readmissions can we catch with the staff we have?". A capacity table answers that question directly; F1 at an arbitrary 0.5 cut-off does not.</p>
+
+<h2>8.2 What we did: undersample the training negatives</h2>
+
+<p>We keep every positive in the training fold and randomly sample negatives until there are 1.857 negatives per positive, which is 35% positive. Validation and test are untouched.</p>
+
+<table>
+  <thead><tr><th>Training fold</th><th class="num">Positives</th><th class="num">Negatives</th><th class="num">Rows</th><th class="num">Positive rate</th></tr></thead>
+  <tbody>
+    <tr><td>Natural</td><td class="num">7,948</td><td class="num">61,600</td><td class="num">69,548</td><td class="num">11.43%</td></tr>
+    <tr><td>Undersampled</td><td class="num">7,948</td><td class="num">14,759</td><td class="num">22,707</td><td class="num">35.00%</td></tr>
+  </tbody>
+</table>
+<p class="table-note">From <span class="mono">results/undersample.json</span>. The sampling fraction is <span class="mono">r = 14,759 / 61,600 = 0.2396</span>; <span class="mono">log(r) = -1.4288</span>.</p>
+
+<p>Why 1.857 negatives per positive? The experiment specification chose 35% positive because it is a convenient, round operating point. A sweep at 1.0, 1.86, 2.65 and 4.0 negatives per positive moved logistic PR-AUC only between 0.1973 and 0.1995, a range of about 0.002. The ratio is therefore not a performance-tuning knob; it is a choice that makes the training signal clearer without distorting the evaluation. We state it so the result is reproducible, not because 1.857 is magical.</p>
+
+<h2>8.3 Why the probabilities must be corrected</h2>
+
+<p>Undersampling changes the prior. In the sampled training set, a negative is kept with probability <span class="mono">r</span> and a positive is kept with probability 1. By Bayes' rule, the odds in the sampled data are the true odds divided by <span class="mono">r</span>:</p>
+
+<div class="formula">odds<sub>sample</sub> = odds<sub>true</sub> / r</div>
+
+<p>Taking logs gives a simple additive shift:</p>
+
+<div class="formula">logit(p<sub>true</sub>) = logit(p<sub>model</sub>) + log(r)</div>
+
+<p>With <span class="mono">r = 0.2396</span>, <span class="mono">log(r) = -1.4288</span>. A raw model probability of 0.35, which is the average in the sampled training set, becomes:</p>
+
+<div class="formula">logit(0.35) = -0.619 &nbsp;&rarr;&nbsp; -0.619 - 1.429 = -2.048 &nbsp;&rarr;&nbsp; sigmoid(-2.048) = 0.114</div>
+
+<p>That is the natural prevalence. Without the correction, the model would tell an average patient they have a 35% risk when the true rate is about 11%. The ranking would be unchanged, because the correction is a monotone transformation, but the probabilities, the Brier score and the calibration curve would all be wrong. Since this project reports probabilities and plans resource use around them, the correction is not optional.</p>
+
+<div class="callout coral">
+  <div class="label">What is and is not affected by the correction</div>
+  <p>PR-AUC and ROC-AUC are rank-based, so the correction leaves them unchanged. Brier score, calibration slope and intercept, mean predicted risk, and any statement of the form "this patient has a 20% risk" all require the correction. The capacity table is rank-based and unaffected, which is one reason it is a robust way to report operational performance.</p>
+</div>
+
+<h2>8.4 Why not class weights, SMOTE or a different ratio</h2>
+
+<p><strong>Why not class weights?</strong> A class weight is another way to change the effective prior. If we used both undersampling and <span class="mono">class_weight="balanced"</span>, we would correct the imbalance twice, and the intercept shift would be wrong twice over. The project chose one mechanism, undersampling, and applied the matching correction. Using both is not a belt-and-braces improvement; it is a double correction.</p>
+
+<p><strong>Why not SMOTE?</strong> SMOTE creates synthetic positives by interpolating between existing positives in feature space. That is plausible for continuous, well-behaved measurements. It is much less plausible here, where many features are one-hot indicators: interpolating between "discharge to home" and "discharge to rehab" produces a point that is neither. Synthetic patients can also create combinations that never occur clinically, and if SMOTE is applied before the split it leaks information. The imbalance is not severe enough to justify that complexity, and the ratio sweep shows that the exact balance is not critical.</p>
+
+<p><strong>Why not simply lower the threshold?</strong> Lowering the threshold increases recall but does not fix calibration: the probabilities are still on the sampled scale. It also conflates two decisions. The model should produce a calibrated risk; the threshold or top-k policy is a separate operational choice. Keeping them separate is what lets the capacity table be interpreted.</p>
+
+<p><strong>Why not evaluate on a rebalanced test set?</strong> If the test set were also 35% positive, the prevalence, PR-AUC baseline, calibration and Brier score would describe a population that does not exist. The numbers would look better and mean less. Validation and test stay at the natural 11.39% so that every reported metric maps to the real discharge population.</p>
+
+<h1 id="s9">9. The three models, in depth</h1>
+
+<p class="lede">We compared three models: a dummy that always predicts "no", an L2-regularised logistic regression, and a histogram-based gradient-boosting classifier. The dummy is the sanity check. The logistic regression is the interpretable linear baseline. The gradient-boosting model is the flexible challenger. The question is whether the extra flexibility buys enough accuracy to justify the loss of simplicity.</p>
+
+<h2>9.1 The dummy baseline: why report a model that predicts nothing?</h2>
+
+<p>The dummy baseline uses the majority class for the hard decision (always "no") and the base rate as a constant probability for the probability metrics. That is why it has 88.6% accuracy and zero recall, while its PR-AUC is 0.1139 (the prevalence), its ROC-AUC is 0.5, and its Brier score is 0.1010. It is not a serious candidate. It is a reference point that makes two things visible: how misleading accuracy is, and what "no skill" looks like on each metric. A PR-AUC of 0.2105 only means something when it is placed next to 0.1139.</p>
+
+<h2>9.2 Logistic regression: what it is and why we used it</h2>
+
+<p>Logistic regression models the log-odds of the positive class as a linear function of the features:</p>
+
+<div class="formula">z = b + w<sub>1</sub>x<sub>1</sub> + w<sub>2</sub>x<sub>2</sub> + ... + w<sub>k</sub>x<sub>k</sub></div>
+<div class="formula">p = 1 / (1 + e<sup>-z</sup>)</div>
+
+<p>The first equation is a weighted sum. The second squashes it through the sigmoid function, which maps any real number to a number between 0 and 1. The output is the estimated probability of readmission. A threshold, say 0.2 or the top 10% of scores, turns that probability into a flag.</p>
+
+<p>The model is fitted by maximising the log-likelihood of the observed labels, which is equivalent to minimising log loss. The L2 penalty adds a term proportional to the squared size of the coefficients, which shrinks them toward zero and stabilises the fit when features are correlated. The strength of the penalty is controlled by <span class="mono">C</span>: smaller <span class="mono">C</span> means stronger regularisation. We searched <span class="mono">C</span> in <span class="mono">{0.01, 0.1, 1.0}</span> on validation PR-AUC.</p>
+
+<table>
+  <thead><tr><th class="num">C</th><th class="num">Validation PR-AUC</th><th class="num">Validation ROC-AUC</th><th class="num">Validation Brier</th></tr></thead>
+  <tbody>
+    <tr><td class="num">0.01</td><td class="num">0.1910</td><td class="num">0.6478</td><td class="num">0.0968</td></tr>
+    <tr><td class="num">0.1</td><td class="num">0.1946</td><td class="num">0.6503</td><td class="num">0.0967</td></tr>
+    <tr><td class="num">1.0</td><td class="num">0.1963</td><td class="num">0.6510</td><td class="num">0.0966</td></tr>
+  </tbody>
+</table>
+<p class="table-note">From <span class="mono">results/logistic_regression_metrics.json</span>. C = 1.0 was selected on validation PR-AUC. The grid is coarse and was fixed before fitting; no further tuning was done after the model was frozen.</p>
+
+<p>The selected model uses <span class="mono">C = 1.0</span>, the <span class="mono">lbfgs</span> solver, a maximum of 5,000 iterations, and no class weights. The coefficients are on the log-odds scale. The largest absolute coefficients are for discharge disposition categories: code 15 (swing bed within the institution) is positive, code 23 (long-term care hospital) is negative, code 28 (psychiatric hospital) is positive, and code 1 (home) is negative. That is consistent with the association analysis and with clinical reasoning: discharge destination is a strong proxy for severity and support.</p>
+
+<p><strong>Why logistic regression at all?</strong> It is fast, stable, transparent, and easy to calibrate. It gives a linear baseline against which the flexible model can be judged. If the gradient-boosting model had failed to beat it by a meaningful margin, the simpler model would have been the honest choice. It also connects directly to Role B: the coefficients are interpretable in the same language as odds ratios, even though the predictive fit is different.</p>
+
+<p><strong>Why L2 rather than L1?</strong> L1 (lasso) drives some coefficients exactly to zero, which is useful for feature selection but makes the model harder to compare with Role B and can arbitrarily drop one of two correlated discharge categories. L2 shrinks all coefficients smoothly and keeps the feature set intact. With 15 pre-specified attributes, we did not need sparsity; we needed stability.</p>
+
+<p><strong>Why not unregularised?</strong> Some discharge categories are sparse, and unregularised logistic regression can produce very large coefficients or fail to converge when categories separate the outcome. L2 keeps the fit finite and the coefficients comparable. The cost is a small bias, which is acceptable for a baseline.</p>
+
+<h2>9.3 Histogram gradient boosting: what it actually does</h2>
+
+<p>This is the headline model, so it is worth explaining properly. "Gradient boosting" is not a single algorithm; it is a way of building a strong model out of many weak ones. The weak model here is a small decision tree. The strong model is their sum.</p>
+
+<h3>Step 1: a decision tree is a set of if-then splits</h3>
+
+<p>A decision tree asks a sequence of yes/no questions about the features. For example: is <span class="mono">number_inpatient &lt;= 1</span>? If yes, is <span class="mono">discharge_disposition_id</span> equal to 22? If yes, is <span class="mono">number_diagnoses &lt;= 7</span>? Each path ends in a leaf, and each leaf stores a number. For classification, that number is a contribution to the log-odds. A tree can represent thresholds and interactions naturally: the effect of discharge destination can differ for patients with and without prior admissions, because the tree can split on one and then the other.</p>
+
+<p>A single tree is unstable and can overfit. A shallow tree is biased. Boosting combines many shallow trees, each fitted to the mistakes of the current ensemble.</p>
+
+<h3>Step 2: boosting fits the residual, one tree at a time</h3>
+
+<p>Start with a constant prediction, the log-odds of the positive rate in the training sample. Call it <span class="mono">F<sub>0</sub></span>. For each round <span class="mono">m = 1, ..., M</span>:</p>
+
+<ol>
+  <li>Compute the current predicted probability for every training row: <span class="mono">p<sub>i</sub> = sigmoid(F<sub>m-1</sub>(x<sub>i</sub>))</span>.</li>
+  <li>Compute the negative gradient of the log-loss with respect to the prediction. For logistic loss, this is simply <span class="mono">y<sub>i</sub> - p<sub>i</sub></span>: the difference between the true label and the predicted probability.</li>
+  <li>Fit a small regression tree <span class="mono">h<sub>m</sub></span> to those residuals. The tree tries to correct the rows the current ensemble gets wrong.</li>
+  <li>Add the tree to the ensemble, shrunk by a learning rate <span class="mono">&nu;</span>: <span class="mono">F<sub>m</sub> = F<sub>m-1</sub> + &nu; h<sub>m</sub></span>.</li>
+</ol>
+
+<p>The learning rate is typically 0.05 to 0.1. A smaller rate needs more trees but generalises better; a larger rate converges faster but can overshoot. The final prediction is <span class="mono">sigmoid(F<sub>M</sub>(x))</span>. The trees are not independent: each one is fitted to the errors of the ensemble so far. That is the difference between boosting and bagging. A random forest averages many deep, independent trees to reduce variance; boosting adds shallow, sequential trees to reduce bias, then uses shrinkage and early stopping to control variance.</p>
+
+<h3>Step 3: why "histogram-based"?</h3>
+
+<p>A naive tree learner considers every possible split value for every feature at every node. With 70 features and 22,707 training rows, that is expensive. Histogram gradient boosting first bins each continuous feature into at most 255 bins. The split search then considers only bin boundaries, not every raw value. The histogram of gradients and hessians is accumulated once per feature per node, so the cost is roughly linear in the number of rows and bins rather than in the number of distinct values.</p>
+
+<p>This does three useful things. It makes training fast on CPU. It reduces memory. And it acts as a mild regulariser, because the model cannot split on a difference smaller than a bin. The "histogram" in the name is an implementation detail, not a different statistical model: it is still gradient boosting on decision trees.</p>
+
+<h3>Step 4: early stopping decides how many trees to keep</h3>
+
+<p>We set <span class="mono">max_iter=300</span>, <span class="mono">early_stopping=True</span>, and <span class="mono">random_state=42</span>. Internally, scikit-learn holds out 10% of the training rows, monitors the loss, and stops if it has not improved for 10 consecutive rounds. On this dataset the model stopped after <strong>53 trees</strong>. That is a useful fact: the flexible model did not need 300 trees, and the early-stopping rule prevented it from continuing to fit noise.</p>
+
+<table>
+  <thead><tr><th style="width:30%">Parameter</th><th class="num">Value</th><th>What it controls</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">max_iter</span></td><td class="num">300</td><td>Maximum number of boosting rounds (trees)</td></tr>
+    <tr><td><span class="mono">early_stopping</span></td><td class="num">True</td><td>Stop when the internal validation loss stops improving</td></tr>
+    <tr><td><span class="mono">n_iter_no_change</span></td><td class="num">10</td><td>Rounds of patience before stopping</td></tr>
+    <tr><td><span class="mono">validation_fraction</span></td><td class="num">0.10</td><td>Internal holdout used to decide when to stop</td></tr>
+    <tr><td><span class="mono">learning_rate</span></td><td class="num">0.10</td><td>Shrinkage applied to each tree</td></tr>
+    <tr><td><span class="mono">max_leaf_nodes</span></td><td class="num">31</td><td>Maximum leaves per tree; controls tree complexity</td></tr>
+    <tr><td><span class="mono">min_samples_leaf</span></td><td class="num">20</td><td>Minimum rows per leaf; controls overfitting</td></tr>
+    <tr><td><span class="mono">l2_regularization</span></td><td class="num">0.0</td><td>L2 penalty on leaf values</td></tr>
+    <tr><td><span class="mono">max_bins</span></td><td class="num">255</td><td>Histogram bins per feature</td></tr>
+    <tr><td><span class="mono">loss</span></td><td class="num">log_loss</td><td>Binary cross-entropy, the natural loss for probabilities</td></tr>
+  </tbody>
+</table>
+<p class="table-note">Parameters not listed are scikit-learn defaults. The model used 53 of the 300 allowed iterations. The 70 input columns are the one-hot expanded 15 attributes.</p>
+
+<h3>Step 5: what it does to one patient</h3>
+
+<p>Imagine a 72-year-old patient discharged home after 4 days, with two prior inpatient visits, one prior emergency visit, eight diagnoses, and no insulin change. The model starts at the base log-odds, then sends the row down 53 small trees. One tree may add a positive amount because <span class="mono">number_inpatient = 2</span> is above its split; another may add a negative amount because discharge is home; another may add a small positive amount for the diagnosis group. The sum of all leaf contributions plus the base is the raw score. Passing it through the sigmoid gives the probability. The <span class="mono">+log(r)</span> correction then maps it from the 35% training scale to the natural 11.39% scale.</p>
+
+<p>No single tree is interpretable as "the reason". The prediction is the sum of many small, overlapping corrections. That is why we use SHAP (Section 13) to attribute the prediction back to features, and why we do not present the tree structure as an explanation.</p>
+
+<h3>Step 6: what it captures that logistic regression cannot</h3>
+
+<p>Logistic regression is additive on the log-odds scale. If the effect of prior inpatient visits depends on discharge destination, the linear model needs an explicit interaction term. Gradient boosting can discover that interaction from the data: a tree can split on prior visits and then on discharge destination, and a later tree can refine the pattern. It can also represent thresholds, such as "risk rises sharply after three prior visits", without the analyst specifying a step function.</p>
+
+<p>The cost is variance. A flexible model can fit idiosyncrasies of the training sample. We control that with shallow trees (31 leaves), a minimum of 20 rows per leaf, a learning rate of 0.1, early stopping, and a grouped split. The train-versus-validation gap is 0.0676 PR-AUC (train 0.2716, validation 0.2040), which is below the pre-registered 0.15 demotion gate but not zero. The model is not memorising the training set, but it is fitting more than the linear baseline.</p>
+
+<div class="callout">
+  <div class="label">Why gradient boosting often wins on tabular data</div>
+  <p>Tabular data usually has a mix of scales, skewed counts, categorical codes and non-linear effects. Trees handle all of that without feature scaling, without specifying interactions, and without assuming a functional form. Boosting then focuses each new tree on the rows the current ensemble gets wrong. On a dataset of this size, that combination is often stronger than a linear model and much cheaper than a neural network. It is not guaranteed to win, which is why we kept the logistic baseline and required a pre-registered margin before choosing the more complex model.</p>
+</div>
+
+<h2>9.4 Why not the other algorithms?</h2>
+
+<table class="long">
+  <thead><tr><th style="width:19%">Alternative</th><th style="width:27%">What it does</th><th>Why it was not chosen here</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Random forest</strong></td><td>Bagging: many deep, independent trees, averaged</td><td>Reduces variance but not bias; probabilities are often less well calibrated; boosting is usually stronger on this kind of tabular problem. A useful benchmark for future work, but it would add a third model without answering a new question.</td></tr>
+    <tr><td><strong>XGBoost</strong></td><td>Regularised gradient boosting with second-order gradients</td><td>Excellent and widely used, but an extra dependency and a large tuning space. At 70,000 rows and 70 columns, scikit-learn's histogram implementation is fast enough and gives a fair, reproducible comparison. If the dataset grew to millions of rows, XGBoost or LightGBM would be worth testing.</td></tr>
+    <tr><td><strong>LightGBM</strong></td><td>Leaf-wise gradient boosting with histogram splits</td><td>Very fast and strong, but leaf-wise growth can overfit small data and needs careful tuning of <span class="mono">num_leaves</span> and <span class="mono">min_data_in_leaf</span>. The extra dependency was not justified for a 22,707-row training set.</td></tr>
+    <tr><td><strong>CatBoost</strong></td><td>Gradient boosting with ordered target statistics for categorical features</td><td>Strong when categorical cardinality is high. Here the categories are modest and one-hot encoding is adequate. CatBoost is heavier and its advantage is not clear at this scale.</td></tr>
+    <tr><td><strong>Support vector machine</strong></td><td>Finds a maximum-margin boundary, optionally with a kernel</td><td>Kernel SVM is expensive at 70,000 rows, needs scaling, does not handle missing values natively, and produces probabilities only through an extra calibration step. It is also hard to explain.</td></tr>
+    <tr><td><strong>k-nearest neighbours</strong></td><td>Predicts from the labels of nearby patients</td><td>Distance computations in 70 dimensions are slow and unstable, especially with one-hot features; probabilities are coarse; there is no interpretable global model. Not suitable for a hospital-scale scoring task.</td></tr>
+    <tr><td><strong>Neural network</strong></td><td>Learned non-linear function with many parameters</td><td>Tabular data with 15 attributes and 70,000 rows rarely benefits enough to justify the tuning, embedding design and opacity. A neural network could match the boosted trees, but it would not be more defensible or more explainable here.</td></tr>
+    <tr><td><strong>Naive Bayes</strong></td><td>Probabilistic model assuming conditional independence</td><td>The independence assumption is clearly violated (prior visits, diagnoses and medications are correlated), and the probabilities are typically overconfident. It would not be a credible headline model.</td></tr>
+    <tr><td><strong>Clinical scores (LACE, HOSPITAL)</strong></td><td>Published rule-based risk scores</td><td>Useful external benchmarks, but they were not developed on this cohort and some require variables we do not have. They are a good future comparison, not a replacement for a model trained on the available data.</td></tr>
+    <tr><td><strong>Rule-based thresholds</strong></td><td>Hand-written if-then rules</td><td>Transparent but arbitrary, cannot rank smoothly, and cannot be calibrated. A learned model is a better use of the data, provided it is validated.</td></tr>
+  </tbody>
+</table>
+
+<p>The common thread is that the alternatives are not wrong; they are either unnecessary, harder to justify at this data size, or less suitable for a calibrated probability. The project's rule was to prefer the simpler model unless the flexible one cleared a pre-registered margin. That is why the logistic regression was kept as a full co-headline result rather than discarded.</p>
+
+<h2>9.5 The selection rule and the final choice</h2>
+
+<p>Models were ranked on <strong>validation PR-AUC</strong>, not test. The rule, written before fitting, was:</p>
+
+<ol>
+  <li>Headline = the higher of M1 (logistic) and M2 (gradient boosting) on validation.</li>
+  <li>If the gap is within 0.005, choose M1. The simpler model is the stronger claim, and it doubles as the explanatory model.</li>
+  <li>If the train-versus-validation PR-AUC gap is greater than 0.15, demote the run as memorisation.</li>
+  <li>If the Brier score is worse than the base-rate predictor, neither model is reported as usable.</li>
+  <li>Both models are reported on test regardless; the rule only decides which one is called the headline.</li>
+</ol>
+
+<table>
+  <thead><tr><th>Check</th><th class="num">Logistic (M1)</th><th class="num">Gradient boosting (M2)</th><th>Outcome</th></tr></thead>
+  <tbody>
+    <tr><td>Validation PR-AUC</td><td class="num">0.1963</td><td class="num">0.2040</td><td>M2 higher by 0.0076</td></tr>
+    <tr><td>Validation ROC-AUC</td><td class="num">0.6510</td><td class="num">0.6564</td><td>M2 slightly higher</td></tr>
+    <tr><td>Validation Brier</td><td class="num">0.0966</td><td class="num">0.0958</td><td>M2 slightly better</td></tr>
+    <tr><td>Train minus validation PR-AUC</td><td class="num">not available</td><td class="num">0.0676</td><td>Below the 0.15 gate</td></tr>
+    <tr><td>Brier versus base rate</td><td class="num">better</td><td class="num">better</td><td>Both pass</td></tr>
+    <tr><td>Calibration slope (validation)</td><td class="num">0.892</td><td class="num">0.972</td><td>M2 closer to 1</td></tr>
+  </tbody>
+</table>
+<p class="table-note">The 0.0076 gap is just above the 0.005 threshold. The choice of M2 is therefore rule-based, not overwhelming. The test results in Section 11 show the same direction but a small margin.</p>
+
+<p>Because the gap is 0.0076, gradient boosting is the headline. The margin is small enough that the honest statement is "M2 is modestly better on validation and test", not "M2 is clearly superior". The logistic model remains fully reported, and its coefficients remain the most interpretable summary of the linear signal.</p>
+
+<h1 id="s10">10. Evaluation metrics explained</h1>
+
+<p class="lede">A single number cannot describe a risk model. We report discrimination, calibration, and operational capacity, because each answers a different question. The metric choices are not cosmetic: they determine which model wins, how the result is communicated, and whether the model can be used safely.</p>
+
+<h2>10.1 The confusion matrix and the threshold</h2>
+
+<p>At a chosen threshold <span class="mono">t</span>, every patient is classified as flagged if the predicted risk is at least <span class="mono">t</span>, and not flagged otherwise. The four possible outcomes are:</p>
+
+<table>
+  <thead><tr><th></th><th class="c">Actually readmitted</th><th class="c">Actually not readmitted</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Flagged</strong></td><td class="c">True positive (TP)</td><td class="c">False positive (FP)</td></tr>
+    <tr><td><strong>Not flagged</strong></td><td class="c">False negative (FN)</td><td class="c">True negative (TN)</td></tr>
+  </tbody>
+</table>
+
+<p>Every threshold produces a different matrix. A low threshold flags many patients: recall rises, precision falls, and the workload rises. A high threshold flags few: precision may rise, recall falls, and many readmissions are missed. There is no threshold that is correct in the abstract; it depends on the cost of a missed readmission, the cost of a false alarm, and the number of patients the team can review.</p>
+
+<h2>10.2 Accuracy, precision, recall and F1</h2>
+
+<p><strong>Accuracy</strong> is <span class="mono">(TP + TN) / N</span>. It is the fraction of all predictions that are correct. It is a poor headline metric here because the negative class is 88.6% of the data. The dummy model gets 88.6% accuracy by predicting "no" for everyone, and it catches nothing.</p>
+
+<p><strong>Precision</strong> is <span class="mono">TP / (TP + FP)</span>. It answers: of the patients we flag, what fraction are actually readmitted? At the top-10% policy, precision is 24.8%, so about one in four flagged patients is a true readmission. The other three are false alarms. That may still be acceptable if the intervention is cheap and beneficial, but it must be stated.</p>
+
+<p><strong>Recall</strong> is <span class="mono">TP / (TP + FN)</span>. It answers: of all the patients who are readmitted, what fraction did we catch? At the top-10% policy, recall is 21.8%, so the model catches about one in five. The false-negative rate is 78.2%.</p>
+
+<p><strong>F1</strong> is the harmonic mean of precision and recall. It is useful when both matter and the threshold is fixed, but it hides the operating point. A model can have the same F1 at very different precision-recall trade-offs, and F1 does not tell a hospital how many patients it will need to review. We report it only as a secondary summary, not as the selection metric.</p>
+
+<h2>10.3 PR-AUC: the primary metric</h2>
+
+<p>The precision-recall curve plots precision against recall as the threshold moves from high to low. PR-AUC, also called average precision, summarises the area under that curve. A perfect model has PR-AUC 1. A no-skill model that predicts the base rate everywhere has PR-AUC equal to the prevalence, 0.1139. Our model's 0.2105 is therefore about 1.85 times the baseline.</p>
+
+<p>Why is PR-AUC primary? Because the positive class is rare and the decision is about the positive class. ROC-AUC can look respectable even when precision is poor, because it rewards correct ordering of negatives that the hospital will never act on. PR-AUC focuses the evaluation on the readmissions we are trying to catch. It is also sensitive to prevalence: the same ranking can have a different PR-AUC in a population with a different positive rate. That is a feature, not a bug, as long as the evaluation population is stated. Ours is the natural 11.39% test set.</p>
+
+<p>One caveat: PR-AUC is not a single point on the curve. A model can have a good average and still be poor in the high-precision region that a small team would use. That is why we report the capacity table alongside it.</p>
+
+<h2>10.4 ROC-AUC: the secondary discrimination metric</h2>
+
+<p>ROC-AUC is the probability that a randomly chosen positive is ranked above a randomly chosen negative. It is threshold-free and prevalence-independent, which makes it useful for comparing ranking quality across studies. A value of 0.5 is chance; 1.0 is perfect separation. Our test ROC-AUC is 0.6624, which is modest: the model ranks better than chance, but the positive and negative distributions overlap heavily.</p>
+
+<p>ROC-AUC is secondary because it treats all negatives equally. A model can improve ROC-AUC by ranking low-risk negatives slightly better, without improving the high-risk region where the clinical decision happens. It is also insensitive to the base rate, which is an advantage for comparison but a disadvantage for operational planning. We report it because it is familiar and because it shows the result is not an artefact of the PR curve.</p>
+
+<h2>10.5 Brier score: are the probabilities any good?</h2>
+
+<p>The Brier score is the mean squared error of the predicted probabilities:</p>
+
+<div class="formula">Brier = (1/N) &sum; (p<sub>i</sub> - y<sub>i</sub>)<sup>2</sup></div>
+
+<p>Lower is better. It rewards both good discrimination and good calibration. The base-rate predictor, which assigns the prevalence to everyone, has Brier <span class="mono">p(1 - p) = 0.1139 &times; 0.8861 = 0.1010</span>. Our model's 0.0970 is better, but the improvement is small. That is consistent with a modest AUC: the model is useful, not transformative.</p>
+
+<p>The Brier score is computed after the <span class="mono">+log(r)</span> correction. Without the correction, the probabilities would be on the 35% scale and the Brier score would be meaningless for the real population. This is one of the places where the sampling correction is not optional.</p>
+
+<h2>10.6 Calibration: slope, intercept and the reliability curve</h2>
+
+<p>Calibration asks: when the model says 20%, do about 20% of those patients get readmitted? The reliability curve groups patients by predicted risk and plots the observed rate against the mean predicted risk. Perfect calibration is the 45-degree line.</p>
+
+<p>We also fit a logistic recalibration model, <span class="mono">y ~ logistic(a + b &times; logit(p))</span>, and report the intercept <span class="mono">a</span> and slope <span class="mono">b</span>. Perfect calibration is <span class="mono">a = 0</span> and <span class="mono">b = 1</span>. A slope below 1 means the predictions are too extreme (overconfident): the true risk varies less than the model suggests. A slope above 1 means the predictions are too conservative. A negative intercept means the model overpredicts overall; a positive intercept means it underpredicts.</p>
+
+<p>The gradient-boosting model has a test slope of 0.981 and an intercept of -0.033, with a mean predicted risk of 11.36% against an observed 11.39%. That is close to perfect. The logistic model has a slope of 0.835 and an intercept of -0.330, which means it is noticeably overconfident and overpredicts. This is a good example of why discrimination alone is not enough: the logistic model's ROC-AUC is only slightly lower, but its probabilities are less trustworthy.</p>
+
+<h2>10.7 Capacity and lift: the operational view</h2>
+
+<p>A capacity table fixes the number of patients the team can review, ranks all test patients by predicted risk, and flags the top fraction. For each fraction it reports:</p>
+
+<ul>
+  <li><strong>k:</strong> the number of patients flagged.</li>
+  <li><strong>True positives:</strong> how many readmissions are caught.</li>
+  <li><strong>Precision:</strong> the fraction of flagged patients who are readmitted.</li>
+  <li><strong>Recall:</strong> the fraction of all readmissions that are caught.</li>
+  <li><strong>Lift:</strong> precision divided by the base rate. Lift 2.18 means the flagged group has 2.18 times the readmission rate of the population.</li>
+</ul>
+
+<p>This is a better operational summary than a single threshold because it maps directly to a staffing constraint. It is also threshold-free, so it does not depend on the sampling correction. The question "if we can follow up 10% of discharges, how many readmissions do we catch?" is exactly the question a hospital can answer.</p>
+
+<h2>10.8 Why not just report accuracy, F1 or AUC?</h2>
+
+<table>
+  <thead><tr><th style="width:22%">Metric</th><th>What it would miss</th></tr></thead>
+  <tbody>
+    <tr><td>Accuracy</td><td>The dummy gets 88.6% and catches nothing. Accuracy is dominated by the majority class.</td></tr>
+    <tr><td>F1 alone</td><td>Hides the operating point and the workload. A model can have a good F1 at a threshold that flags half the hospital.</td></tr>
+    <tr><td>ROC-AUC alone</td><td>Ignores precision at the high-risk end and can look acceptable while the clinical yield is low.</td></tr>
+    <tr><td>PR-AUC alone</td><td>Does not show calibration or the number of patients flagged. A good average can hide a weak high-precision region.</td></tr>
+    <tr><td>Brier alone</td><td>Mixes calibration and discrimination; two models with the same Brier can fail in different ways.</td></tr>
+  </tbody>
+</table>
+
+<p>The report therefore presents all of them, with PR-AUC as the selection metric, calibration as the probability check, and capacity as the operational view. That is more than most papers show, but it is the minimum needed to decide whether a risk score is usable.</p>
+
+<h2>10.9 Uncertainty and the test set</h2>
+
+<p>The reported metrics are point estimates on one test split of 14,894 admissions and 1,697 positives. The sampling noise is not negligible: a difference of 0.01 in PR-AUC could plausibly arise from a different split. The experiment specification calls for a patient-level bootstrap with 2,000 resamples, moving all rows of a patient together, to quantify this. The point estimates are reported here; the bootstrap intervals are not included in this version. That is a limitation, not a claim of certainty.</p>
+
+<p>The test set has also been evaluated three times during development, as noted in Section 6.6. The test number is therefore an optimistic estimate of performance on a truly unseen cohort. A fresh external or temporal validation is the only way to know whether the result generalises.</p>
+
+<h1 id="s11">11. Results</h1>
+
+<p class="lede">Gradient boosting is the best of the three models on every headline metric, but the margin over logistic regression is small. The more important result is the shape of the performance: good ranking at the top of the list, near-perfect calibration, and a large blind spot for first-time patients.</p>
+
+<h2>11.1 Model comparison</h2>
+
+<table class="long">
+  <thead><tr><th>Model</th><th>Split</th><th class="num">PR-AUC</th><th class="num">ROC-AUC</th><th class="num">Brier</th><th class="num">Calib. slope</th><th class="num">Calib. intercept</th><th class="num">Top-10% precision</th><th class="num">Top-10% recall</th><th class="num">Top-10% lift</th></tr></thead>
+  <tbody>
+    <tr><td>Dummy</td><td>Validation</td><td class="num">0.1120</td><td class="num">0.5000</td><td class="num">0.0995</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">0.000</td><td class="num">n/a</td></tr>
+    <tr><td>Dummy</td><td>Test</td><td class="num">0.1139</td><td class="num">0.5000</td><td class="num">0.1010</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">0.000</td><td class="num">n/a</td></tr>
+    <tr><td>Logistic (M1)</td><td>Validation</td><td class="num">0.1963</td><td class="num">0.6510</td><td class="num">0.0966</td><td class="num">0.892</td><td class="num">-0.230</td><td class="num">0.2517</td><td class="num">0.2247</td><td class="num">2.247</td></tr>
+    <tr><td>Logistic (M1)</td><td>Test</td><td class="num">0.1990</td><td class="num">0.6561</td><td class="num">0.0982</td><td class="num">0.835</td><td class="num">-0.330</td><td class="num">0.2391</td><td class="num">0.2098</td><td class="num">2.098</td></tr>
+    <tr><td><strong>Gradient boosting (M2)</strong></td><td>Validation</td><td class="num"><strong>0.2040</strong></td><td class="num"><strong>0.6564</strong></td><td class="num"><strong>0.0958</strong></td><td class="num"><strong>0.972</strong></td><td class="num"><strong>-0.063</strong></td><td class="num"><strong>0.2577</strong></td><td class="num"><strong>0.2301</strong></td><td class="num"><strong>2.301</strong></td></tr>
+    <tr><td><strong>Gradient boosting (M2)</strong></td><td>Test</td><td class="num"><strong>0.2105</strong></td><td class="num"><strong>0.6624</strong></td><td class="num"><strong>0.0970</strong></td><td class="num"><strong>0.981</strong></td><td class="num"><strong>-0.033</strong></td><td class="num"><strong>0.2485</strong></td><td class="num"><strong>0.2180</strong></td><td class="num"><strong>2.181</strong></td></tr>
+  </tbody>
+</table>
+<p class="table-note">Validation n = 14,898 (1,669 positives); test n = 14,894 (1,697 positives). Dummy has no meaningful calibration or capacity. Top-10% columns are for a capacity policy that flags 10% of test patients. From <span class="mono">results/model_comparison.csv</span> and the individual metrics JSON files.</p>
+
+<h2>11.2 The precision-recall curve</h2>
+
+<figure class="figure-narrow">
+  <img src="assets/pr.png" alt="Precision-recall curves for logistic regression and gradient boosting">
+  <figcaption><strong>Figure 6.</strong> Precision-recall curves on the test set. The gradient-boosting curve sits above the logistic curve for most of the high-recall region. The dashed line is the no-skill baseline at the 11.39% prevalence. Average precision is 0.199 for logistic and 0.211 for gradient boosting.</figcaption>
+</figure>
+
+<p>The two curves are close. Gradient boosting is better in the high-precision region (the left side of the curve), which is where a small follow-up team operates. The curves converge as recall approaches 1, because both models eventually flag almost everyone. This is why the headline PR-AUC difference of 0.0115 is real but modest, and why the capacity table is more informative than the area alone.</p>
+
+<h2>11.3 Calibration</h2>
+
+<figure class="figure-narrow">
+  <img src="assets/calibration.png" alt="Calibration curves for logistic regression and gradient boosting">
+  <figcaption><strong>Figure 7.</strong> Reliability curves on the test set. The gradient-boosting points lie close to the 45-degree line across the observed range. The logistic model is overconfident at the high-risk end: it predicts risks above the observed rates.</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th>Model</th><th class="num">Mean predicted risk</th><th class="num">Observed rate</th><th class="num">Calibration slope</th><th class="num">Calibration intercept</th><th class="num">Brier</th></tr></thead>
+  <tbody>
+    <tr><td>Dummy</td><td class="num">11.39%</td><td class="num">11.39%</td><td class="num">n/a</td><td class="num">n/a</td><td class="num">0.1010</td></tr>
+    <tr><td>Logistic</td><td class="num">11.47%</td><td class="num">11.39%</td><td class="num">0.835</td><td class="num">-0.330</td><td class="num">0.0982</td></tr>
+    <tr><td>Gradient boosting</td><td class="num">11.36%</td><td class="num">11.39%</td><td class="num">0.981</td><td class="num">-0.033</td><td class="num">0.0970</td></tr>
+  </tbody>
+</table>
+<p class="table-note">Test set, after the <span class="mono">+log(r)</span> correction. Perfect calibration is slope 1 and intercept 0. The gradient-boosting model is close; the logistic model is overconfident at the high-risk end. The dummy's 11.39% is the constant base-rate probability used for the probability metrics; its hard decision is always "no".</p>
+
+<p>The calibration result is the strongest part of the story. A model with ROC-AUC 0.66 would be easy to dismiss if its probabilities were also unreliable. The fact that the gradient-boosting probabilities track the observed rates means the score can be used to plan capacity: a group with a mean predicted risk of 20% really does have about a 20% readmission rate. That is what makes the capacity table credible.</p>
+
+<h2>11.4 Capacity and lift</h2>
+
+<figure class="figure-wide">
+  <img src="assets/capacity.png" alt="Capacity curves for precision, recall and lift">
+  <figcaption><strong>Figure 8.</strong> Capacity curves on the test set. Left: precision and recall as the flagged fraction increases. Right: lift over the base rate. Gradient boosting dominates logistic regression at every capacity shown, but the advantage shrinks as the flagged fraction grows.</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th>Capacity</th><th class="num">Flagged (k)</th><th class="num">True positives</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">Lift</th></tr></thead>
+  <tbody>
+    <tr><td>Top 2%</td><td class="num">298</td><td class="num">106</td><td class="num">35.6%</td><td class="num">6.2%</td><td class="num">3.12&times;</td></tr>
+    <tr><td>Top 5%</td><td class="num">745</td><td class="num">223</td><td class="num">29.9%</td><td class="num">13.1%</td><td class="num">2.63&times;</td></tr>
+    <tr><td>Top 10%</td><td class="num">1,489</td><td class="num">370</td><td class="num">24.8%</td><td class="num">21.8%</td><td class="num">2.18&times;</td></tr>
+    <tr><td>Top 20%</td><td class="num">2,979</td><td class="num">642</td><td class="num">21.6%</td><td class="num">37.8%</td><td class="num">1.89&times;</td></tr>
+  </tbody>
+</table>
+<p class="table-note">Gradient-boosting model, test set. k is the number of patients flagged. Lift = precision / 11.39% prevalence. At the top 10%, 1,119 of the 1,489 flags are false positives.</p>
+
+<p>The capacity table makes the trade-off concrete. A team that can review 2% of discharges gets the highest yield: 35.6% precision, 3.12 times the base rate, but catches only 6.2% of readmissions. A team that can review 20% catches 37.8% of readmissions, but the yield falls to 21.6%. The right row depends on staffing and on the cost of a false alarm. There is no universal answer, which is why the table is better than a single threshold.</p>
+
+<h2>11.5 Gradient boosting versus logistic regression</h2>
+
+<table>
+  <thead><tr><th>Test metric</th><th class="num">Logistic</th><th class="num">Gradient boosting</th><th class="num">Difference</th></tr></thead>
+  <tbody>
+    <tr><td>PR-AUC</td><td class="num">0.1990</td><td class="num">0.2105</td><td class="num">+0.0115</td></tr>
+    <tr><td>ROC-AUC</td><td class="num">0.6561</td><td class="num">0.6624</td><td class="num">+0.0063</td></tr>
+    <tr><td>Brier</td><td class="num">0.0982</td><td class="num">0.0970</td><td class="num">-0.0012 (better)</td></tr>
+    <tr><td>Calibration slope</td><td class="num">0.835</td><td class="num">0.981</td><td class="num">+0.146 (closer to 1)</td></tr>
+    <tr><td>Top-10% precision</td><td class="num">0.2391</td><td class="num">0.2485</td><td class="num">+0.0094</td></tr>
+    <tr><td>Top-10% recall</td><td class="num">0.2098</td><td class="num">0.2180</td><td class="num">+0.0082</td></tr>
+    <tr><td>Top-10% lift</td><td class="num">2.098</td><td class="num">2.181</td><td class="num">+0.083</td></tr>
+  </tbody>
+</table>
+
+<p>The gain is consistent in direction but small in magnitude. Gradient boosting improves PR-AUC by about 5.8% relative to logistic regression, and top-10% precision by less than one percentage point. The biggest practical difference is calibration: the logistic model's probabilities are overconfident, while the boosted model's are close to the observed rates. If the project only needed a ranking, logistic regression would be a defensible choice. Because it needs probabilities for planning, the calibration advantage matters.</p>
+
+<div class="callout">
+  <div class="label">The honest headline</div>
+  <p>The model is better than the base rate and better than a logistic baseline, but the improvement is modest. It is not a breakthrough, and it should not be presented as one. Its value is that it concentrates readmissions at 2 to 3 times the base rate in a small flagged group, while producing probabilities that are close to reality. Its limitation is that it largely detects the patients who were already high utilisers.</p>
+</div>
+
+<h1 id="s12">12. Error analysis</h1>
+
+<p class="lede">The aggregate metrics hide the most important finding. At a top-10% review capacity, the model misses about four out of five readmissions, and the misses are concentrated among patients with no prior inpatient history. That is not a random error; it is the model doing what the features allow it to do.</p>
+
+<h2>12.1 The top-10% policy in numbers</h2>
+
+<table>
+  <thead><tr><th>Quantity</th><th class="num">Value</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Test admissions</td><td class="num">14,894</td><td>All held-out rows</td></tr>
+    <tr><td>Actual readmissions</td><td class="num">1,697</td><td>All positives</td></tr>
+    <tr><td>Flagged</td><td class="num">1,489</td><td>Top 10% by predicted risk</td></tr>
+    <tr><td>Caught (TP)</td><td class="num">370</td><td>True positives among flagged</td></tr>
+    <tr><td>Missed (FN)</td><td class="num">1,327</td><td>Positives not flagged</td></tr>
+    <tr><td>False positives</td><td class="num">1,119</td><td>Flagged but not readmitted</td></tr>
+    <tr><td>Precision</td><td class="num">24.8%</td><td>Of those flagged, the share readmitted</td></tr>
+    <tr><td>Recall</td><td class="num">21.8%</td><td>Of all readmissions, the share caught</td></tr>
+    <tr><td>False-negative rate</td><td class="num">78.2%</td><td>Of all readmissions, the share missed</td></tr>
+    <tr><td>Lift</td><td class="num">2.18&times;</td><td>Precision divided by base rate</td></tr>
+    <tr><td>Minimum flagged risk</td><td class="num">0.196</td><td>The 10th-percentile cut-off after correction</td></tr>
+    <tr><td>Mean risk of caught / missed</td><td class="num">0.276 / 0.114</td><td>Average predicted risk in each group</td></tr>
+  </tbody>
+</table>
+<p class="table-note">From <span class="mono">results/error_analysis.json</span>. The policy flags exactly the top 10% of test patients by predicted risk; the cut-off is not a fixed probability threshold.</p>
+
+<h2>12.2 Recall by prior inpatient visits</h2>
+
+<figure class="figure-wide">
+  <img src="assets/error.png" alt="Recall by prior inpatient visits">
+  <figcaption><strong>Figure 9.</strong> Recall at the top-10% policy, by number of prior inpatient visits. The model catches 79% of readmissions among patients with three or more prior visits, but only 8% among patients with none. The zero-visit group contains 864 of the 1,697 test readmissions, or 51%.</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th>Prior inpatient visits</th><th class="num">Test rows</th><th class="num">Positives</th><th class="num">Caught</th><th class="num">Missed</th><th class="num">Recall</th><th class="num">Miss rate</th></tr></thead>
+  <tbody>
+    <tr><td>0</td><td class="num">9,882</td><td class="num">864</td><td class="num">71</td><td class="num">793</td><td class="num">8.2%</td><td class="num">91.8%</td></tr>
+    <tr><td>1</td><td class="num">2,898</td><td class="num">395</td><td class="num">52</td><td class="num">343</td><td class="num">13.2%</td><td class="num">86.8%</td></tr>
+    <tr><td>2</td><td class="num">1,136</td><td class="num">201</td><td class="num">60</td><td class="num">141</td><td class="num">29.9%</td><td class="num">70.1%</td></tr>
+    <tr><td>3 or more</td><td class="num">978</td><td class="num">237</td><td class="num">187</td><td class="num">50</td><td class="num">78.9%</td><td class="num">21.1%</td></tr>
+  </tbody>
+</table>
+
+<p>This is the central equity and safety finding. The model is not uniformly mediocre; it is good for repeat high-utilisers and poor for first-time patients. The zero-visit group is 66.4% of test rows and 50.9% of test readmissions, so the poor recall there has a large effect on the overall number. A deployment that only serves repeat patients would look much better than the aggregate suggests; a deployment that promises to catch first-time readmissions would fail.</p>
+
+<h2>12.3 Recall by age and discharge destination</h2>
+
+<table>
+  <thead><tr><th>Age group</th><th class="num">Positives</th><th class="num">Caught</th><th class="num">Recall</th><th>Discharge destination</th><th class="num">Positives</th><th class="num">Caught</th><th class="num">Recall</th></tr></thead>
+  <tbody>
+    <tr><td>Under 40</td><td class="num">110</td><td class="num">29</td><td class="num">26.4%</td><td>Home (code 1)</td><td class="num">819</td><td class="num">100</td><td class="num">12.2%</td></tr>
+    <tr><td>40 to 49</td><td class="num">137</td><td class="num">26</td><td class="num">19.0%</td><td>Short-term hospital (2)</td><td class="num">64</td><td class="num">25</td><td class="num">39.1%</td></tr>
+    <tr><td>50 to 59</td><td class="num">261</td><td class="num">62</td><td class="num">23.8%</td><td>SNF (3)</td><td class="num">316</td><td class="num">64</td><td class="num">20.3%</td></tr>
+    <tr><td>60 to 69</td><td class="num">379</td><td class="num">64</td><td class="num">16.9%</td><td>Home health (6)</td><td class="num">224</td><td class="num">49</td><td class="num">21.9%</td></tr>
+    <tr><td>70 to 79</td><td class="num">467</td><td class="num">97</td><td class="num">20.8%</td><td>Unknown (18)</td><td class="num">86</td><td class="num">16</td><td class="num">18.6%</td></tr>
+    <tr><td>80 and over</td><td class="num">343</td><td class="num">92</td><td class="num">26.8%</td><td>Rehab facility (22)</td><td class="num">86</td><td class="num">72</td><td class="num">83.7%</td></tr>
+  </tbody>
+</table>
+<p class="table-note">Test set, top-10% policy. Age recall is non-monotone, but the differences are smaller than the prior-visit gradient. Discharge to a rehabilitation facility is the easiest group to catch; discharge home is the hardest, and it is the largest group.</p>
+
+<p>The discharge pattern is striking: 83.7% recall for rehabilitation transfers versus 12.2% for home discharges. That is partly because rehab patients have more prior utilisation and more severe illness, and partly because the model has learned that a rehab discharge is a strong risk marker. It is not evidence that rehab causes readmission. The home group is the hardest and the largest, which is exactly where a transitional-care programme would want to improve.</p>
+
+<h2>12.4 What caught and missed patients look like</h2>
+
+<table>
+  <thead><tr><th>Feature</th><th class="num">Caught mean</th><th class="num">Missed mean</th><th class="num">All positives mean</th></tr></thead>
+  <tbody>
+    <tr><td>Prior inpatient visits</td><td class="num">2.86</td><td class="num">0.60</td><td class="num">1.09</td></tr>
+    <tr><td>Prior emergency visits</td><td class="num">1.19</td><td class="num">0.17</td><td class="num">0.39</td></tr>
+    <tr><td>Prior outpatient visits</td><td class="num">0.47</td><td class="num">0.50</td><td class="num">0.49</td></tr>
+    <tr><td>Time in hospital (days)</td><td class="num">5.38</td><td class="num">4.80</td><td class="num">4.92</td></tr>
+    <tr><td>Lab procedures</td><td class="num">44.6</td><td class="num">44.6</td><td class="num">44.6</td></tr>
+    <tr><td>Medications</td><td class="num">18.5</td><td class="num">16.9</td><td class="num">17.3</td></tr>
+    <tr><td>Number of diagnoses</td><td class="num">7.88</td><td class="num">7.67</td><td class="num">7.72</td></tr>
+    <tr><td>Age (midpoint)</td><td class="num">67.1</td><td class="num">66.6</td><td class="num">66.7</td></tr>
+  </tbody>
+</table>
+
+<p>The caught and missed groups are almost identical in age, lab procedures and diagnosis count. They differ sharply in prior inpatient and emergency use. That is the signature of a model that has learned a utilisation pattern, not a broad clinical risk model. The missed patients are not a random subset; they are the patients whose only signal is the current admission, and the current admission features are not enough to identify them reliably.</p>
+
+<div class="callout coral">
+  <div class="label">What this means for deployment</div>
+  <p>If the model is used to allocate a limited follow-up service, it will systematically direct attention toward repeat high-utilisers and away from first-time patients. That may be the right policy if the service is designed for high utilisers, but it must be a conscious choice, not an accident of the algorithm. A separate pathway, such as a nurse-led checklist for every first-time discharge, is needed to cover the group the model cannot see.</p>
+</div>
+
+<h2>12.5 Why the misses happen</h2>
+
+<p>There are three reasons, and they are worth separating. First, the features are mostly utilisation and administrative history; for a patient with no prior admissions, there is little history to use. Second, the positive rate is 11.39%, so the model needs a strong signal before it raises a risk above the top-10% cut-off of about 0.196; a first-time patient with unremarkable values will not reach it. Third, the label itself is noisy: some readmissions are driven by events after discharge, such as a fall, an infection, or a medication error, that are not in the discharge record. No model trained only on discharge features can see those events.</p>
+
+<p>The correct response is not to force the model to flag more first-time patients by lowering the threshold globally. That would flood the service with false alarms and reduce the yield for everyone. The better response is a separate pathway with different information, or a two-stage model that first identifies whether a patient is a repeat utilizer and then applies a different risk model to each group. That is a direction for future work, not a claim that the current model is sufficient.</p>
+
+<h1 id="s13">13. What drives predictions: SHAP</h1>
+
+<p class="lede">A boosted tree is a sum of many small trees, so its prediction is not readable from a single coefficient. SHAP gives a principled way to attribute a prediction to its features, both globally and for an individual patient. It explains the model, not the disease.</p>
+
+<h2>13.1 What SHAP is</h2>
+
+<p>SHAP stands for SHapley Additive exPlanations. It comes from cooperative game theory. The idea is to treat the features as players in a game and the prediction as the payout. A Shapley value assigns each player a fair share of the payout, averaged over all possible orders in which the players could be added. In a model, the "payout" is the difference between the prediction for a patient and the average prediction, and the "players" are the features.</p>
+
+<p>For tree ensembles, TreeSHAP computes these values efficiently and exactly (under the model's own conditional assumptions). The result for one patient is a set of feature contributions in log-odds units that sum to the prediction (minus the base value). A positive SHAP value pushes the risk up; a negative value pushes it down. The global summary averages the absolute values across patients to show which features matter most overall.</p>
+
+<div class="callout navy">
+  <div class="label">What SHAP does not mean</div>
+  <p>A SHAP value is not a causal effect. It says how much a feature contributed to this model's prediction, relative to the model's average, not how much the feature changes the patient's true risk. If two features are correlated, SHAP splits the credit between them in a way that depends on the model and the background data. SHAP is a tool for understanding and auditing the model, not for prescribing treatment.</p>
+</div>
+
+<h2>13.2 The global picture</h2>
+
+<figure class="figure-narrow">
+  <img src="assets/shap_bar.png" alt="Global SHAP feature importance for the gradient boosting model">
+  <figcaption><strong>Figure 10.</strong> Global SHAP importance: mean absolute SHAP value in log-odds. Prior inpatient visits dominate, followed by discharge to home, number of diagnoses, circulatory diagnosis, prior emergency visits and insulin status. Computed on a 2,000-row sample of the test set.</figcaption>
+</figure>
+
+<p>Prior inpatient visits are by far the most important feature. That is consistent with the EDA and with Role B's odds ratio, and it is the mechanism behind the error pattern in Section 12. The next strongest feature is discharge to home, which has a negative contribution: home discharge lowers predicted risk relative to the model's average, while discharge to a rehabilitation facility raises it. Number of diagnoses, circulatory diagnosis, prior emergency visits and insulin status follow.</p>
+
+<p>The one-hot encoding means that a categorical feature can appear as several bars. For example, discharge disposition contributes through separate indicators for home, rehab, SNF and so on. The bar for "discharge_disp=1" is the home indicator; the bar for "discharge_disp=22" is the rehab indicator. This is one reason the global ranking is dominated by discharge categories: the model has many ways to use them.</p>
+
+<h2>13.3 Reading the directions</h2>
+
+<p>The SHAP summary is a beeswarm plot. Each dot is a patient. The horizontal position is the SHAP value; the colour is the feature value (red high, blue low). For prior inpatient visits, the pattern is clear: blue dots (few prior visits) cluster at negative SHAP values, and red dots (many prior visits) stretch far to the right. More prior use means higher predicted risk.</p>
+
+<p>For discharge to home, the red dots (home indicator = 1) are mostly to the left, meaning home discharge lowers the predicted risk. For number of diagnoses, red dots (more diagnoses) are mostly to the right. For prior emergency visits, red dots are to the right. For insulin "No", the red dots are slightly to the left, consistent with Role B's finding that any insulin use is associated with higher risk than no insulin. The directions are clinically plausible, which is a useful sanity check, but plausibility is not proof of correctness.</p>
+
+<h2>13.4 SHAP versus Role B's odds ratios</h2>
+
+<p>The two analyses agree on the big picture: prior inpatient use, discharge destination and diagnosis burden matter. They are not expected to agree exactly. Role B estimates a single adjusted odds ratio per feature, assuming a linear effect on the log-odds scale. SHAP explains a non-linear model, where the effect of a feature can depend on the other features and can change across the risk range. SHAP also assigns credit differently when features are correlated. The comparison is therefore a consistency check, not a validation test.</p>
+
+<p>One practical difference is that SHAP is local. For a specific patient, the model can show which features pushed the score up or down. That is valuable for case review: a clinician can see that the score is driven by three prior admissions and a rehab discharge, rather than by age or race. But the explanation is still a description of the model, not a clinical justification. It should be used to start a conversation, not to end one.</p>
+
+<h2>13.5 How we would use SHAP in practice</h2>
+
+<ul>
+  <li><strong>Model audit:</strong> check that the top features are clinically plausible and that no identifier or leakage variable dominates.</li>
+  <li><strong>Subgroup review:</strong> compare explanations for first-time and repeat patients to see whether the model is using different signals.</li>
+  <li><strong>Case review:</strong> show a clinician the three or four features that moved a patient's score, with the caveat that this is not causal.</li>
+  <li><strong>Monitoring:</strong> if the SHAP ranking shifts sharply after a data update, the model may be relying on a changed coding practice.</li>
+</ul>
+
+<p>What we would not do is use SHAP to deny care or to overrule a clinician. A high risk score is a reason to look closer, not a diagnosis. A low score is not a guarantee of safety, especially for the first-time patients the model systematically misses.</p>
+
+<h1 id="s14" class="newpage">14. Limitations and responsible use</h1>
+
+<p class="lede">A model is only as good as the population it was trained on, the outcome it was trained to predict, and the decision it is allowed to influence. This section lists the limitations that matter, in plain language, and the safeguards that follow from them.</p>
+
+<h2>14.1 Data limitations</h2>
+
+<table class="keep">
+  <thead><tr><th style="width:26%">Limitation</th><th>Why it matters</th><th style="width:30%">What we did about it</th></tr></thead>
+  <tbody>
+    <tr><td>Historical data (1999 to 2008)</td><td>Clinical practice, coding and medications have changed. A model trained on old data may not transfer to a current hospital.</td><td>State the limitation; recommend temporal and external validation before any deployment.</td></tr>
+    <tr><td>130 hospitals, not identified</td><td>Hospital-level effects and case-mix differences cannot be modelled or validated across sites.</td><td>Use patient-grouped evaluation; recommend multi-site validation.</td></tr>
+    <tr><td>Readmission ascertained within the extract</td><td>A readmission to a hospital outside the network may be missing, which undercounts positives and adds label noise.</td><td>Acknowledge; recommend linkage to regional data in future work.</td></tr>
+    <tr><td>No dates</td><td>Time-to-event and censoring cannot be modelled; only the 30-day indicator is available.</td><td>Use binary classification; recommend survival analysis if dates become available.</td></tr>
+    <tr><td>Administrative features only</td><td>No vital signs, renal function, medication doses, social support, housing or functional status. The model cannot see many drivers of readmission.</td><td>Use the 15 pre-specified attributes; recommend richer clinical and social features.</td></tr>
+    <tr><td>Missingness encoded as categories</td><td>"Unknown" race, "Missing" diagnosis and "None" A1C are informative but can also reflect care-process differences.</td><td>Keep them as explicit categories; avoid treating them as nulls.</td></tr>
+    <tr><td>Outcome definition</td><td>Treating <span class="mono">&gt;30</span> as negative ignores clinically important readmissions after 30 days.</td><td>Match the 30-day policy definition; report the sensitivity analysis that changes the comparison group.</td></tr>
+    <tr><td>Repeated patients</td><td>Rows are correlated, so naive standard errors and random splits are invalid.</td><td>Group the split by patient; use clustered standard errors in Role B.</td></tr>
+  </tbody>
+</table>
+
+<h2>14.2 Modelling limitations</h2>
+
+<p><strong>One split, point estimates.</strong> The metrics come from a single patient-grouped split. A different split would move PR-AUC by some amount, and the report does not yet include patient-level bootstrap confidence intervals. The 0.0076 validation gap between the two models is small enough that it could be sensitive to the split. The choice of gradient boosting is rule-based, but it is not a claim of clear superiority.</p>
+
+<p><strong>The test set has been evaluated three times.</strong> The logistic model, a simple-logistic threshold analysis, and the gradient-boosting model were all evaluated on test during development. Model selection used validation, but the test set is no longer pristine. The reported test numbers are therefore optimistic relative to a truly unseen cohort. A fresh external or temporal test is required before deployment.</p>
+
+<p><strong>The gain over logistic regression is small.</strong> PR-AUC improves by 0.0115 and top-10% precision by less than one percentage point. The calibration improvement is larger and more practically important, but the discrimination gain is modest. A hospital that only needs a ranking could reasonably choose the simpler model.</p>
+
+<p><strong>Calibration can drift.</strong> The model is well calibrated on this test set. Calibration is a property of the population and the era, not a permanent feature of the model. Changes in discharge practice, coding or case mix can shift it. Any deployment needs periodic recalibration and monitoring, not a one-time check.</p>
+
+<p><strong>No external validation.</strong> The result has not been tested on another hospital, another country, or a modern cohort. External validation is the single most important missing piece of evidence.</p>
+
+<p><strong>No fairness audit beyond descriptive subgroups.</strong> We report recall by age and discharge destination, and we note that race is a feature. We have not audited performance by race, gender, insurance, language or socioeconomic status. That is a serious gap for a clinical tool. A model can be accurate overall and still systematically underserve a group.</p>
+
+<h2>14.3 Clinical and ethical limitations</h2>
+
+<p><strong>It is not a rule-out test.</strong> A low score does not mean the patient is safe. At the top-10% policy, 78.2% of readmissions are missed. A clinician who uses the score to decide whom <em>not</em> to call would cause harm. The intended use is to order a list, not to close a case.</p>
+
+<p><strong>False positives have a cost.</strong> At the top 10%, 1,119 of 1,489 flags are false. Each false flag consumes staff time and may cause anxiety or unnecessary tests. The capacity table makes this explicit; the choice of capacity should depend on the cost of the intervention, not only on the model's AUC.</p>
+
+<p><strong>Automation bias.</strong> Clinicians may over-trust a numerical score, especially when it is presented as a probability. The score should be accompanied by the top contributing factors, a statement of uncertainty, and a clear reminder that it is a screening aid. It should not be presented as a diagnosis or a mandate.</p>
+
+<p><strong>Equity.</strong> The model relies heavily on prior utilisation, which is itself shaped by access to care. Patients who lack transport, insurance or a regular provider may have fewer recorded visits and may be systematically under-scored. The first-time patient gap is not only a statistical limitation; it is an equity issue. Race is included as a feature, which may encode structural disparities. Removing race is not automatically fairer: the model could proxy it through other variables. The right approach is to measure subgroup performance, consult stakeholders, and choose a policy deliberately.</p>
+
+<p><strong>Privacy and governance.</strong> The data is de-identified, but a deployed model would process protected health information. It needs access controls, audit logs, a data retention policy, and a clear legal basis. Model cards, versioning and change control are not optional for clinical use.</p>
+
+<p><strong>No causal claims.</strong> The model and Role B's odds ratios describe associations. They do not tell us whether intervening on a feature would reduce readmission. A discharge destination, for example, is a marker of severity and support, not a lever that can simply be changed. Causal claims would require a different design, such as a randomised trial or a target-trial emulation.</p>
+
+<h2>14.4 When we would revise or withdraw the model</h2>
+
+<table>
+  <thead><tr><th style="width:38%">Trigger</th><th>Response</th></tr></thead>
+  <tbody>
+    <tr><td>External validation PR-AUC below 0.15 or ROC-AUC below 0.60</td><td>Do not deploy; revisit features and cohort definition.</td></tr>
+    <tr><td>Calibration slope outside 0.8 to 1.2, or mean predicted risk off by more than 2 percentage points</td><td>Recalibrate on local data; re-check before use.</td></tr>
+    <tr><td>Recall in a key subgroup falls below the overall recall by a large margin</td><td>Investigate; add a subgroup-specific pathway or suspend the score for that group.</td></tr>
+    <tr><td>Top-feature SHAP ranking changes sharply after a coding update</td><td>Audit the data pipeline; the model may be using a changed code as a proxy.</td></tr>
+    <tr><td>Clinical workflow shows harm from false positives or automation bias</td><td>Stop; redesign the intervention and the human-in-the-loop process.</td></tr>
+  </tbody>
+</table>
+
+<h1 id="s15">15. What we would do next</h1>
+
+<p class="lede">The project has a working model and a clear diagnosis of its weakness. The next steps are about evidence, not about squeezing another 0.01 out of the AUC.</p>
+
+<h2>15.1 Fix the foundation first</h2>
+
+<p>The repository has three practical issues that should be fixed before any further modelling. The cohort test still points to the old v1 file, so the test suite is red on every branch. Role A's builder writes the v2 cohort to a different path from the one the config reads. And two finished roles are sitting on unmerged branches. These are not modelling problems, but they undermine reproducibility. Section 16 gives the details and the merge order.</p>
+
+<h2>15.2 Validate before optimising</h2>
+
+<table>
+  <thead><tr><th style="width:24%">Priority</th><th>Why</th><th style="width:26%">What it would show</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Temporal validation</strong></td><td>Train on earlier years, test on later years within the same extract.</td><td>Whether the model survives changes in practice and coding.</td></tr>
+    <tr><td><strong>External validation</strong></td><td>Apply the frozen model to another hospital or country.</td><td>Whether the result generalises beyond 130 US hospitals in 1999 to 2008.</td></tr>
+    <tr><td><strong>Patient-level bootstrap</strong></td><td>Quantify uncertainty around PR-AUC, calibration and subgroup recall.</td><td>Whether the 0.0076 model gap is stable or within noise.</td></tr>
+    <tr><td><strong>Fairness audit</strong></td><td>Measure performance by race, gender, age, insurance and language.</td><td>Whether the model systematically underserves a group.</td></tr>
+    <tr><td><strong>Decision curve analysis</strong></td><td>Compare net benefit across threshold probabilities and capacities.</td><td>Whether using the model is better than treating everyone or no one.</td></tr>
+  </tbody>
+</table>
+
+<h2>15.3 Improve the signal for first-time patients</h2>
+
+<p>The biggest modelling gap is the 51% of readmissions among patients with no prior inpatient visit. Three directions are worth testing. First, add features that describe the current admission in more clinical detail: vital signs, renal function, glucose, electrolyte abnormalities, medication changes, discharge instructions and follow-up appointment timing. Second, add social and access variables: housing instability, transport, caregiver support, insurance, primary care attachment. Third, model the two groups separately: a repeat-utiliser model and a first-time-patient model, each with its own features and its own calibration. A single model with a prior-use interaction is a cheaper first step, but a two-stage design may be cleaner.</p>
+
+<p>None of these is guaranteed to work. The honest expectation is that first-time readmission is harder because the signal is weaker, not because the algorithm is wrong. A richer feature set may improve recall, but it may also introduce new leakage and fairness risks. Each addition needs the same pre-specified, held-out evaluation as the current model.</p>
+
+<h2>15.4 Improve the decision, not just the score</h2>
+
+<p>Two models with the same AUC can have different clinical value. The next evaluation should include a decision curve and a cost analysis. The question is not only "how many readmissions do we catch?" but "what does the intervention cost, what does a missed readmission cost, and what is the net benefit at each capacity?". That analysis would let a hospital choose a capacity with evidence rather than intuition.</p>
+
+<p>It would also be useful to compare the model with simple clinical rules and with existing scores such as LACE, where the required variables are available. A learned model that beats a logistic baseline but not a validated clinical score is a harder case for deployment. The comparison should be on the same cohort, the same split, and the same capacity table.</p>
+
+<h2>15.5 Run a silent trial</h2>
+
+<p>Before going live, run the model silently for a few months: score every discharge, do not show the score to clinicians, and compare the predicted risk with the observed readmission rate. This checks calibration drift, data pipeline stability, and the operational cost of scoring. If the silent trial is stable, a prospective pilot with a small follow-up team can test whether the score changes what the team does and whether patients benefit. That is a different question from whether the model predicts well, and it is the one that matters for deployment.</p>
+
+<h1 id="s16">16. Reproducibility and repository state</h1>
+
+<p class="lede">The project is reproducible from the committed code and data, with the caveats listed below. This section gives the environment, the run order, the artefacts, the branch status, and the contributions of the three roles.</p>
+
+<h2>16.1 Environment</h2>
+
+<table>
+  <thead><tr><th>Component</th><th>Version or setting</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td>3.14.4</td></tr>
+    <tr><td>scikit-learn</td><td>1.9.1</td></tr>
+    <tr><td>pandas</td><td>3.1.1</td></tr>
+    <tr><td>NumPy</td><td>2.5.4</td></tr>
+    <tr><td>Matplotlib</td><td>3.11.2</td></tr>
+    <tr><td>SHAP</td><td>0.54.1</td></tr>
+    <tr><td>statsmodels</td><td>0.15.0</td></tr>
+    <tr><td>Random seed</td><td>42 everywhere</td></tr>
+    <tr><td>Report renderer</td><td>WeasyPrint 70.0 (HTML to PDF)</td></tr>
+  </tbody>
+</table>
+
+<h2>16.2 Run order</h2>
+
+<p>From the repository root, with the virtual environment active:</p>
+
+<div class="formula" style="text-align:left; font-family:'Liberation Mono', monospace; font-size:8.4pt; line-height:1.7;">
+# 1. Cohort (Role A, branch role-a)<br>
+python src/build_cohort_v2.py<br><br>
+# 2. Split and datasets<br>
+python src/split.py<br>
+python src/make_datasets.py<br><br>
+# 3. Models (Role C)<br>
+python src/train_logistic.py --evaluate-test<br>
+python src/train_gbm.py --evaluate-test<br>
+python src/dummy_baseline.py<br><br>
+# 4. Figures and analysis<br>
+python src/make_figures.py<br>
+python src/error_analysis.py<br>
+python src/make_deck_assets.py<br><br>
+# 5. Report<br>
+python src/build_report.py
+</div>
+
+<p>The <span class="mono">--evaluate-test</span> flag opens the test set. In this repository it has already been used three times during development, as recorded in <span class="mono">results/final_metrics.json</span>. A clean reproduction should run the training and validation steps without that flag, freeze the model, and then evaluate test once on a fresh cohort.</p>
+
+<h2>16.3 Artefacts</h2>
+
+<table class="long">
+  <thead><tr><th style="width:42%">Path</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">data/processed/cohort/cohort_v2.parquet</span></td><td>Final 99,340-row cohort, 20 columns</td></tr>
+    <tr><td><span class="mono">data/processed/split/split_assignment.csv</span></td><td>Patient-to-fold assignment, 69,987 patients</td></tr>
+    <tr><td><span class="mono">data/processed/train/train.csv</span></td><td>Natural training rows, 69,548</td></tr>
+    <tr><td><span class="mono">data/processed/train/train_undersampled.csv</span></td><td>Training rows after negative sampling, 22,707</td></tr>
+    <tr><td><span class="mono">results/final_metrics.json</span></td><td>Cohort, split, selection rule, test count, all model metrics</td></tr>
+    <tr><td><span class="mono">results/model_comparison.csv</span></td><td>Validation and test comparison table</td></tr>
+    <tr><td><span class="mono">results/error_analysis.json</span></td><td>False negatives, recall by prior visits, age and discharge</td></tr>
+    <tr><td><span class="mono">reports/figures/</span></td><td>PR, calibration, capacity, SHAP and error figures</td></tr>
+    <tr><td><span class="mono">reports/role-c-report.md</span></td><td>Role C written report</td></tr>
+    <tr><td><span class="mono">reports/deck/</span></td><td>Three-slide methodology and results deck, script, PDF</td></tr>
+    <tr><td><span class="mono">README.md</span></td><td>Project overview, setup, run order, results, limitations</td></tr>
+  </tbody>
+</table>
+
+<h2>16.4 Branch status</h2>
+
+<table>
+  <thead><tr><th>Branch</th><th class="num">Ahead of main</th><th class="num">Behind main</th><th>State</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">main</span></td><td class="num">0</td><td class="num">0</td><td>Contains A's v1 work, C's split phase, and all of B's statistics. No model code.</td></tr>
+    <tr><td><span class="mono">role-a</span></td><td class="num">3</td><td class="num">7</td><td>v2 pipeline, cleaning log, data dictionary, EDA notebook and 8 figures. Unmerged.</td></tr>
+    <tr><td><span class="mono">role-b</span></td><td class="num">0</td><td class="num">8</td><td>Stale: only the initial commit. B pushed directly to main.</td></tr>
+    <tr><td><span class="mono">role-c</span></td><td class="num">6</td><td class="num">2</td><td>Models, figures, report, deck and this PDF. Unmerged at the time of writing.</td></tr>
+  </tbody>
+</table>
+<p class="table-note">Ahead/behind counts from <span class="mono">git rev-list</span> at the time of the audit, before this report commit. The branch state is not a measure of effort; it reflects merge order.</p>
+
+<h2>16.5 Contributions</h2>
+
+<table>
+  <thead><tr><th style="width:12%">Role</th><th>Delivered</th><th style="width:24%">Where it lives</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A</strong></td><td>Cohort construction (v1 and v2), cleaning log, data dictionary, EDA notebook, 8 EDA figures, tests for the cohort and split.</td><td><span class="mono">role-a</span>; part of v1 in <span class="mono">main</span></td></tr>
+    <tr><td><strong>B</strong></td><td>Descriptive statistics, crude and adjusted associations, patient-clustered standard errors, sensitivity cohort, diagnostics, handoff to C.</td><td><span class="mono">main</span> (one commit, 26 files)</td></tr>
+    <tr><td><strong>C</strong></td><td>Patient-grouped split, undersampling and correction, dummy, logistic and gradient-boosting models, evaluation, figures, SHAP, error analysis, README, report and deck.</td><td><span class="mono">role-c</span>; split phase already merged</td></tr>
+  </tbody>
+</table>
+
+<h2>16.6 Known issues</h2>
+
+<ol>
+  <li><strong>Tests are red on all branches.</strong> <span class="mono">tests/test_cohort.py</span> still points to <span class="mono">data/processed/cohort_v1.parquet</span>. It should point to <span class="mono">data/processed/cohort/cohort_v2.parquet</span> and assert 99,340 rows, 69,987 patients and 11,314 positives. This is Role A's fix.</li>
+  <li><strong>Cohort path mismatch.</strong> Role A's builder writes <span class="mono">data/processed/cohort_v2.parquet</span>; the config reads <span class="mono">data/processed/cohort/cohort_v2.parquet</span>. The shipped files are identical in content, but the path should be unified so the cohort can be rebuilt in place.</li>
+  <li><strong>Duplicate cohort files.</strong> The two v2 Parquet files contain the same 99,340 rows and the same values but have different encodings and different SHA256 hashes. This is confusing and should be reduced to one canonical file.</li>
+  <li><strong>Role B branch is stale.</strong> B pushed to <span class="mono">main</span>, so <span class="mono">role-b</span> shows only the initial commit. The work is present, but the branch is misleading.</li>
+  <li><strong>Role C is behind main.</strong> <span class="mono">role-c</span> needs a merge or rebase before opening the final PR.</li>
+  <li><strong>Figure numbering collision.</strong> Role A's figures are <span class="mono">fig01</span> to <span class="mono">fig08</span>; Role C's report figures also use <span class="mono">fig01</span> to <span class="mono">fig05</span> in the same folder, with different names. They should be namespaced by role or by topic.</li>
+  <li><strong>Raw data in history.</strong> Role A's branch once committed a 19 MB raw CSV. <span class="mono">.gitignore</span> now excludes <span class="mono">data/raw/</span>, but the blob remains in history. The repository is 17.6 MB, so this is not urgent, but it should be handled before making the repository public.</li>
+  <li><strong>No confidence intervals in the headline tables.</strong> The patient-level bootstrap is specified but not yet reported. The point estimates should not be over-interpreted.</li>
+  <li><strong>Test reuse.</strong> The test set has been evaluated three times. This is documented, but it is still a limitation.</li>
+</ol>
+
+<div class="callout">
+  <div class="label">The merge order that makes main coherent</div>
+  <p>First, fix Role A's cohort path and tests, then merge <span class="mono">role-a</span>. Second, merge <span class="mono">main</span> into <span class="mono">role-c</span>, resolve any conflicts, and open the Role C pull request. Third, delete or fast-forward <span class="mono">role-b</span> so it is not a dead branch. After those three steps, <span class="mono">main</span> would contain the cohort, the EDA, the statistics, the models, the report and the deck, and the test suite would have a chance of being green.</p>
+</div>
+
+<h1 id="glossary" class="newpage">Appendix A. Glossary</h1>
+
+<p class="lede">A short reference for the terms used in this report. The definitions are written for a reader who knows some statistics but not necessarily machine learning.</p>
+
+<table class="long">
+  <thead><tr><th style="width:24%">Term</th><th>Meaning in this report</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Admission / encounter</strong></td><td>One hospital stay. A patient can have several.</td></tr>
+    <tr><td><strong>Prevalence / base rate</strong></td><td>The fraction of admissions that are positive. Here 11.39%.</td></tr>
+    <tr><td><strong>Binary classification</strong></td><td>Predicting one of two classes, here readmitted within 30 days or not.</td></tr>
+    <tr><td><strong>Logistic regression</strong></td><td>A linear model on the log-odds scale that outputs a probability through the sigmoid function.</td></tr>
+    <tr><td><strong>Odds ratio (OR)</strong></td><td>The ratio of odds in one group to odds in another. OR 1.306 means 30.6% higher odds per unit.</td></tr>
+    <tr><td><strong>Log-odds / logit</strong></td><td>The natural logarithm of odds: <span class="mono">log(p / (1 - p))</span>.</td></tr>
+    <tr><td><strong>Sigmoid</strong></td><td>The function <span class="mono">1 / (1 + e<sup>-z</sup>)</span>, which maps a real number to a probability.</td></tr>
+    <tr><td><strong>Regularisation (L2)</strong></td><td>A penalty on the size of coefficients that stabilises the fit. Controlled by <span class="mono">C</span> in scikit-learn.</td></tr>
+    <tr><td><strong>Decision tree</strong></td><td>A model that splits the data with yes/no questions and stores a prediction in each leaf.</td></tr>
+    <tr><td><strong>Gradient boosting</strong></td><td>An ensemble that adds small trees sequentially, each fitted to the errors of the current ensemble.</td></tr>
+    <tr><td><strong>Histogram gradient boosting</strong></td><td>Gradient boosting that bins features into histograms to speed up split search. The scikit-learn implementation used here.</td></tr>
+    <tr><td><strong>Learning rate</strong></td><td>The shrinkage applied to each tree in boosting. Smaller means slower but often more stable.</td></tr>
+    <tr><td><strong>Early stopping</strong></td><td>Stopping boosting when an internal validation loss stops improving, to avoid overfitting.</td></tr>
+    <tr><td><strong>Overfitting</strong></td><td>Learning the training data too closely, so performance on new data is worse.</td></tr>
+    <tr><td><strong>Leakage</strong></td><td>Using information in training that would not be available at prediction time, or letting test data influence the model.</td></tr>
+    <tr><td><strong>Grouped split</strong></td><td>A split where all rows for one patient land in the same fold.</td></tr>
+    <tr><td><strong>Undersampling</strong></td><td>Removing some majority-class rows from the training set to change the class ratio.</td></tr>
+    <tr><td><strong>Prior correction</strong></td><td>Mapping probabilities from the sampled prevalence back to the natural prevalence using <span class="mono">+log(r)</span>.</td></tr>
+    <tr><td><strong>PR-AUC</strong></td><td>Area under the precision-recall curve; also called average precision. Baseline equals prevalence.</td></tr>
+    <tr><td><strong>ROC-AUC</strong></td><td>Probability that a random positive is ranked above a random negative. 0.5 is chance.</td></tr>
+    <tr><td><strong>Precision</strong></td><td>Of the patients flagged, the fraction who are positive.</td></tr>
+    <tr><td><strong>Recall</strong></td><td>Of the positive patients, the fraction who are flagged.</td></tr>
+    <tr><td><strong>F1</strong></td><td>The harmonic mean of precision and recall at a chosen threshold.</td></tr>
+    <tr><td><strong>Brier score</strong></td><td>Mean squared error of predicted probabilities. Lower is better.</td></tr>
+    <tr><td><strong>Calibration</strong></td><td>Agreement between predicted probabilities and observed rates.</td></tr>
+    <tr><td><strong>Calibration slope</strong></td><td>Slope of the logistic recalibration line. 1 is perfect; below 1 means overconfident.</td></tr>
+    <tr><td><strong>Calibration intercept</strong></td><td>Intercept of the recalibration line. 0 is perfect; negative means overprediction.</td></tr>
+    <tr><td><strong>Lift</strong></td><td>Precision divided by the base rate. Lift 2.18 means 2.18 times the population rate.</td></tr>
+    <tr><td><strong>Capacity</strong></td><td>The fraction of patients a team can review. The top-k policy flags that fraction by predicted risk.</td></tr>
+    <tr><td><strong>SHAP</strong></td><td>A game-theoretic method for attributing a prediction to its features. Explains the model, not causality.</td></tr>
+    <tr><td><strong>Bootstrap</strong></td><td>Resampling with replacement to estimate uncertainty. Patient-level bootstrap keeps all rows of a patient together.</td></tr>
+  </tbody>
+</table>
+
+<h1 id="numbers" class="newpage">Appendix B. Number reference</h1>
+
+<p class="lede">The headline numbers, in one place, with their source. This is the table to check if a number in the text and a number in a slide disagree.</p>
+
+<table class="long">
+  <thead><tr><th style="width:34%">Quantity</th><th class="num">Value</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>Raw encounters</td><td class="num">101,766</td><td>UCI extract</td></tr>
+    <tr><td>Raw patients</td><td class="num">71,518</td><td>UCI extract</td></tr>
+    <tr><td>Final admissions</td><td class="num">99,340</td><td><span class="mono">final_metrics.json</span></td></tr>
+    <tr><td>Final patients</td><td class="num">69,987</td><td><span class="mono">final_metrics.json</span></td></tr>
+    <tr><td>Positives</td><td class="num">11,314</td><td><span class="mono">final_metrics.json</span></td></tr>
+    <tr><td>Prevalence</td><td class="num">11.39%</td><td><span class="mono">final_metrics.json</span></td></tr>
+    <tr><td>Patients with more than one admission</td><td class="num">16,341</td><td><span class="mono">cleaning_log.md</span></td></tr>
+    <tr><td>Repeat-patient rows</td><td class="num">45,694</td><td><span class="mono">cleaning_log.md</span></td></tr>
+    <tr><td>Train rows / patients / positives</td><td class="num">69,548 / 48,991 / 7,948</td><td><span class="mono">split_summary.json</span></td></tr>
+    <tr><td>Validation rows / patients / positives</td><td class="num">14,898 / 10,497 / 1,669</td><td><span class="mono">split_summary.json</span></td></tr>
+    <tr><td>Test rows / patients / positives</td><td class="num">14,894 / 10,499 / 1,697</td><td><span class="mono">split_summary.json</span></td></tr>
+    <tr><td>Training rows after undersampling</td><td class="num">22,707</td><td><span class="mono">undersample.json</span></td></tr>
+    <tr><td>Sampling fraction r</td><td class="num">0.2396</td><td><span class="mono">undersample.json</span></td></tr>
+    <tr><td>Log(r)</td><td class="num">-1.4288</td><td><span class="mono">undersample.json</span></td></tr>
+    <tr><td>HGB validation PR-AUC</td><td class="num">0.2040</td><td><span class="mono">hist_gradient_boosting_metrics.json</span></td></tr>
+    <tr><td>Logistic validation PR-AUC</td><td class="num">0.1963</td><td><span class="mono">logistic_regression_metrics.json</span></td></tr>
+    <tr><td>Selection gap</td><td class="num">0.0076</td><td><span class="mono">final_metrics.json</span></td></tr>
+    <tr><td>HGB test PR-AUC</td><td class="num">0.2105</td><td><span class="mono">hist_gradient_boosting_metrics.json</span></td></tr>
+    <tr><td>HGB test ROC-AUC</td><td class="num">0.6624</td><td><span class="mono">hist_gradient_boosting_metrics.json</span></td></tr>
+    <tr><td>HGB test Brier</td><td class="num">0.0970</td><td><span class="mono">hist_gradient_boosting_metrics.json</span></td></tr>
+    <tr><td>HGB test calibration slope</td><td class="num">0.981</td><td><span class="mono">hist_gradient_boosting_metrics.json</span></td></tr>
+    <tr><td>HGB test calibration intercept</td><td class="num">-0.033</td><td><span class="mono">hist_gradient_boosting_metrics.json</span></td></tr>
+    <tr><td>HGB test mean predicted risk</td><td class="num">11.36%</td><td><span class="mono">hist_gradient_boosting_metrics.json</span></td></tr>
+    <tr><td>Logistic test PR-AUC</td><td class="num">0.1990</td><td><span class="mono">logistic_regression_metrics.json</span></td></tr>
+    <tr><td>Logistic test ROC-AUC</td><td class="num">0.6561</td><td><span class="mono">logistic_regression_metrics.json</span></td></tr>
+    <tr><td>Logistic test Brier</td><td class="num">0.0982</td><td><span class="mono">logistic_regression_metrics.json</span></td></tr>
+    <tr><td>Dummy test accuracy</td><td class="num">88.6%</td><td><span class="mono">dummy_baseline_metrics.json</span></td></tr>
+    <tr><td>Dummy test PR-AUC</td><td class="num">0.1139</td><td><span class="mono">dummy_baseline_metrics.json</span></td></tr>
+    <tr><td>Top-10% flagged / caught / missed</td><td class="num">1,489 / 370 / 1,327</td><td><span class="mono">error_analysis.json</span></td></tr>
+    <tr><td>Top-10% precision / recall / lift</td><td class="num">24.8% / 21.8% / 2.18</td><td><span class="mono">error_analysis.json</span></td></tr>
+    <tr><td>False-negative rate at top 10%</td><td class="num">78.2%</td><td><span class="mono">error_analysis.json</span></td></tr>
+    <tr><td>Recall by prior visits (0 / 1 / 2 / 3+)</td><td class="num">8.2% / 13.2% / 29.9% / 78.9%</td><td><span class="mono">error_analysis.json</span></td></tr>
+    <tr><td>Share of positives with 0 prior visits</td><td class="num">50.9%</td><td><span class="mono">error_analysis.json</span></td></tr>
+    <tr><td>HGB trees used</td><td class="num">53 of 300</td><td>Fitted model, <span class="mono">n_iter_</span></td></tr>
+    <tr><td>Features after one-hot</td><td class="num">70</td><td>Fitted model, <span class="mono">n_features_in_</span></td></tr>
+  </tbody>
+</table>
+
+<h1 id="files" class="newpage">Appendix C. File map and artefacts</h1>
+
+<p class="lede">Where to look if you want to reproduce, inspect or extend a result.</p>
+
+<table class="long">
+  <thead><tr><th style="width:40%">Path</th><th>What it contains</th></tr></thead>
+  <tbody>
+    <tr><td><span class="mono">src/build_cohort_v2.py</span></td><td>Role A's v2 cohort builder (branch <span class="mono">role-a</span>)</td></tr>
+    <tr><td><span class="mono">src/split.py</span></td><td>Patient-grouped 20-fold split</td></tr>
+    <tr><td><span class="mono">src/make_datasets.py</span></td><td>Train, validation, test and undersampled training files</td></tr>
+    <tr><td><span class="mono">src/config.py</span></td><td>Paths, 15 attributes, fold mapping, sampling ratio</td></tr>
+    <tr><td><span class="mono">src/train_logistic.py</span></td><td>M1 logistic regression, tuning, correction and evaluation</td></tr>
+    <tr><td><span class="mono">src/train_gbm.py</span></td><td>M2 histogram gradient boosting</td></tr>
+    <tr><td><span class="mono">src/dummy_baseline.py</span></td><td>Always-negative reference</td></tr>
+    <tr><td><span class="mono">src/make_figures.py</span></td><td>PR, calibration, capacity and SHAP figures</td></tr>
+    <tr><td><span class="mono">src/error_analysis.py</span></td><td>False-negative analysis and subgroup recall</td></tr>
+    <tr><td><span class="mono">src/make_deck.py</span></td><td>Three-slide PPTX and speaker script</td></tr>
+    <tr><td><span class="mono">src/make_deck_assets.py</span></td><td>Deck graphics</td></tr>
+    <tr><td><span class="mono">src/make_report_assets.py</span></td><td>EDA and report graphics</td></tr>
+    <tr><td><span class="mono">src/build_report.py</span></td><td>Builds this PDF from the HTML</td></tr>
+    <tr><td><span class="mono">reports/report/report.html</span></td><td>Source of this report</td></tr>
+    <tr><td><span class="mono">reports/report/Readmission_Project_Report.pdf</span></td><td>This report</td></tr>
+    <tr><td><span class="mono">docs/experiment-matrix-v2.md</span></td><td>Pre-registered modelling specification</td></tr>
+    <tr><td><span class="mono">docs/statistical_analysis.md</span></td><td>Role B's association report</td></tr>
+    <tr><td><span class="mono">docs/handoff_to_role_c.md</span></td><td>Role B to Role C handoff</td></tr>
+    <tr><td><span class="mono">docs/cleaning_log.md</span></td><td>Role A's cleaning decisions (branch <span class="mono">role-a</span>)</td></tr>
+    <tr><td><span class="mono">docs/data_dictionary.md</span></td><td>Role A's variable definitions (branch <span class="mono">role-a</span>)</td></tr>
+  </tbody>
+</table>
+
+<h1 id="references" class="newpage">References</h1>
+
+<ol class="refs">
+  <li>UCI Machine Learning Repository. Diabetes 130-US hospitals for years 1999 to 2008. <span class="mono">https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008</span></li>
+  <li>Centers for Medicare and Medicaid Services. Hospital Readmissions Reduction Program. <span class="mono">https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/hospital-readmissions-reduction-program-hrrp</span></li>
+  <li>Strack B, DeShazo JP, Gennings C, et al. Impact of HbA1c measurement on hospital readmission rates: analysis of 70,000 clinical database patient records. <em>BioMed Research International</em>, 2014.</li>
+  <li>Friedman JH. Greedy function approximation: a gradient boosting machine. <em>Annals of Statistics</em>, 29(5):1189-1232, 2001.</li>
+  <li>Chen T, Guestrin C. XGBoost: a scalable tree boosting system. <em>Proceedings of KDD</em>, 2016.</li>
+  <li>Ke G, Meng Q, Finley T, et al. LightGBM: a highly efficient gradient boosting decision tree. <em>Advances in Neural Information Processing Systems</em>, 2017.</li>
+  <li>Prokhorenkova L, Gusev G, Vorobev A, et al. CatBoost: unbiased boosting with categorical features. <em>Advances in Neural Information Processing Systems</em>, 2018.</li>
+  <li>Lundberg SM, Lee SI. A unified approach to interpreting model predictions. <em>Advances in Neural Information Processing Systems</em>, 2017.</li>
+  <li>van Calster B, McLernon DJ, van Smeden M, et al. Calibration: the Achilles heel of predictive analytics. <em>BMC Medicine</em>, 17:230, 2019.</li>
+  <li>Steyerberg EW. <em>Clinical Prediction Models: A Practical Approach to Development, Validation, and Updating</em>. Springer, 2009.</li>
+  <li>Efron B, Tibshirani RJ. <em>An Introduction to the Bootstrap</em>. Chapman and Hall, 1993.</li>
+  <li>Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: machine learning in Python. <em>Journal of Machine Learning Research</em>, 12:2825-2830, 2011.</li>
+</ol>
+
+<div class="callout navy" style="margin-top:10mm;">
+  <div class="label">Final note</div>
+  <p>The project's contribution is not a high AUC. It is a transparent, reproducible pipeline that states its own weakness: a calibrated ranking model that concentrates readmissions among repeat high-utilisers, with a measured and explained blind spot for first-time patients. That is a more useful result than a number that looks better and means less.</p>
+</div>
+
+</body>
+</html>
+
+</body>
+</html>
