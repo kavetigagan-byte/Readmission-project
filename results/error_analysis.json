@@ -1,0 +1,204 @@
+{
+  "model": "HistGradientBoostingClassifier",
+  "policy": "flag the top 10% of test patients by predicted risk",
+  "test_rows": 14894,
+  "flagged": 1489,
+  "positives": 1697,
+  "caught": 370,
+  "missed": 1327,
+  "precision": 0.24848891873740767,
+  "recall": 0.21803182086034179,
+  "lift": 2.1809039220241306,
+  "false_negative_rate": 0.7819681791396582,
+  "effective_min_flagged_risk": 0.19633207402932565,
+  "mean_risk_caught": 0.2761469405883442,
+  "mean_risk_missed": 0.11400471388005547,
+  "numeric_comparison": [
+    {
+      "feature": "number_inpatient",
+      "caught_mean": 2.8594594594594596,
+      "missed_mean": 0.5953278070836473,
+      "all_positive_mean": 1.08898055391868
+    },
+    {
+      "feature": "number_emergency",
+      "caught_mean": 1.1864864864864866,
+      "missed_mean": 0.17030896759608138,
+      "all_positive_mean": 0.3918680023571008
+    },
+    {
+      "feature": "number_outpatient",
+      "caught_mean": 0.47297297297297297,
+      "missed_mean": 0.5003767897513187,
+      "all_positive_mean": 0.49440188568061283
+    },
+    {
+      "feature": "time_in_hospital",
+      "caught_mean": 5.378378378378378,
+      "missed_mean": 4.795026375282593,
+      "all_positive_mean": 4.9222156747200945
+    },
+    {
+      "feature": "num_lab_procedures",
+      "caught_mean": 44.62432432432433,
+      "missed_mean": 44.639035418236624,
+      "all_positive_mean": 44.63582793164408
+    },
+    {
+      "feature": "num_medications",
+      "caught_mean": 18.475675675675674,
+      "missed_mean": 16.921627731725696,
+      "all_positive_mean": 17.260459634649383
+    },
+    {
+      "feature": "number_diagnoses",
+      "caught_mean": 7.878378378378378,
+      "missed_mean": 7.671439336850038,
+      "all_positive_mean": 7.716558632881556
+    },
+    {
+      "feature": "age",
+      "caught_mean": 67.05405405405405,
+      "missed_mean": 66.63526752072343,
+      "all_positive_mean": 66.72657631113731
+    }
+  ],
+  "recall_by_prior_inpatient": [
+    {
+      "group": "0",
+      "rows": 9882,
+      "positives": 864,
+      "caught": 71,
+      "missed": 793,
+      "recall": 0.08217592592592593,
+      "miss_rate": 0.9178240740740741
+    },
+    {
+      "group": "1",
+      "rows": 2898,
+      "positives": 395,
+      "caught": 52,
+      "missed": 343,
+      "recall": 0.13164556962025317,
+      "miss_rate": 0.8683544303797468
+    },
+    {
+      "group": "2",
+      "rows": 1136,
+      "positives": 201,
+      "caught": 60,
+      "missed": 141,
+      "recall": 0.29850746268656714,
+      "miss_rate": 0.7014925373134329
+    },
+    {
+      "group": "3+",
+      "rows": 978,
+      "positives": 237,
+      "caught": 187,
+      "missed": 50,
+      "recall": 0.7890295358649789,
+      "miss_rate": 0.21097046413502107
+    }
+  ],
+  "recall_by_age": [
+    {
+      "group": "<40",
+      "rows": 940,
+      "positives": 110,
+      "caught": 29,
+      "missed": 81,
+      "recall": 0.2636363636363636,
+      "miss_rate": 0.7363636363636363
+    },
+    {
+      "group": "40-49",
+      "rows": 1305,
+      "positives": 137,
+      "caught": 26,
+      "missed": 111,
+      "recall": 0.1897810218978102,
+      "miss_rate": 0.8102189781021898
+    },
+    {
+      "group": "50-59",
+      "rows": 2646,
+      "positives": 261,
+      "caught": 62,
+      "missed": 199,
+      "recall": 0.23754789272030652,
+      "miss_rate": 0.7624521072796935
+    },
+    {
+      "group": "60-69",
+      "rows": 3290,
+      "positives": 379,
+      "caught": 64,
+      "missed": 315,
+      "recall": 0.16886543535620052,
+      "miss_rate": 0.8311345646437995
+    },
+    {
+      "group": "70-79",
+      "rows": 3823,
+      "positives": 467,
+      "caught": 97,
+      "missed": 370,
+      "recall": 0.20770877944325483,
+      "miss_rate": 0.7922912205567452
+    },
+    {
+      "group": "80+",
+      "rows": 2890,
+      "positives": 343,
+      "caught": 92,
+      "missed": 251,
+      "recall": 0.26822157434402333,
+      "miss_rate": 0.7317784256559767
+    }
+  ],
+  "recall_by_discharge": [
+    {
+      "discharge_disposition_id": 1,
+      "rows": 8946,
+      "positives": 819,
+      "caught": 100,
+      "recall": 0.1221001221001221
+    },
+    {
+      "discharge_disposition_id": 3,
+      "rows": 2156,
+      "positives": 316,
+      "caught": 64,
+      "recall": 0.20253164556962025
+    },
+    {
+      "discharge_disposition_id": 6,
+      "rows": 1871,
+      "positives": 224,
+      "caught": 49,
+      "recall": 0.21875
+    },
+    {
+      "discharge_disposition_id": 18,
+      "rows": 602,
+      "positives": 86,
+      "caught": 16,
+      "recall": 0.18604651162790697
+    },
+    {
+      "discharge_disposition_id": 22,
+      "rows": 288,
+      "positives": 86,
+      "caught": 72,
+      "recall": 0.8372093023255814
+    },
+    {
+      "discharge_disposition_id": 2,
+      "rows": 353,
+      "positives": 64,
+      "caught": 25,
+      "recall": 0.390625
+    }
+  ]
+}

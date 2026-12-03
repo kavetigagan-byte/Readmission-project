@@ -21,5 +21,9 @@ scipy==1.18.1
 matplotlib==3.11.2
 seaborn==0.13.2
 
+# --- presentation and report (Role C) ---
+python-pptx==1.0.2
+weasyprint==70.0
+
 # --- tests ---
 pytest==9.2.0

@@ -1,0 +1,25 @@
+{
+  "r": 0.23959415584415583,
+  "selection_rule": "max precision with recall >= 0.70",
+  "threshold": 0.0944,
+  "validation": {
+    "threshold": 0.0944,
+    "flagged": 7549,
+    "flagged_fraction": 0.5067123103772319,
+    "true_positives": 1169,
+    "false_positives": 6380,
+    "precision": 0.15485494767518876,
+    "recall": 0.7004194128220491,
+    "f1": 0.2536341939683228
+  },
+  "test": {
+    "threshold": 0.0944,
+    "flagged": 7415,
+    "flagged_fraction": 0.49785148381898753,
+    "true_positives": 1180,
+    "false_positives": 6235,
+    "precision": 0.15913688469318948,
+    "recall": 0.6953447259870359,
+    "f1": 0.2589991220368745
+  }
+}

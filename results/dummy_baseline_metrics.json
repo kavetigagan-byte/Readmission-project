@@ -1,0 +1,33 @@
+{
+  "model": "Dummy baseline",
+  "validation": {
+    "n_rows": 14898,
+    "n_positives": 1669,
+    "prevalence": 0.11202846019599946,
+    "strategy": "always predict no readmission",
+    "accuracy_always_no": 0.8879715398040006,
+    "pr_auc": 0.11202846019599946,
+    "roc_auc": 0.5,
+    "brier": 0.09947808430211283,
+    "brier_baseline": 0.09947808430211283,
+    "flagged_at_0_5": 0,
+    "true_positives": 0,
+    "recall": 0.0,
+    "precision": null
+  },
+  "test": {
+    "n_rows": 14894,
+    "n_positives": 1697,
+    "prevalence": 0.11393849872431852,
+    "strategy": "always predict no readmission",
+    "accuracy_always_no": 0.8860615012756815,
+    "pr_auc": 0.11393849872431852,
+    "roc_auc": 0.5,
+    "brier": 0.10095651723276698,
+    "brier_baseline": 0.100956517232767,
+    "flagged_at_0_5": 0,
+    "true_positives": 0,
+    "recall": 0.0,
+    "precision": null
+  }
+}
